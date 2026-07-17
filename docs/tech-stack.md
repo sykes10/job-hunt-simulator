@@ -56,7 +56,7 @@ DuckDB runtime state is never persisted — challenge databases are recreated de
 |---|---|---|
 | Package manager | pnpm | Faster installs, strict node_modules, content-addressed store |
 | Lint + format | Biome | Single tool/config for lint and format, replaces ESLint+Prettier, fast |
-| Dead-code detection | knip | Flags unused files, exports, and dependencies; part of the `pnpm check` gate alongside Biome and tsc |
+| Codebase intelligence | fallow | One Rust-native binary for dead code (unused files/exports/dependencies) and copy-paste duplication; `pnpm fallow` runs both as part of the `pnpm check` gate alongside Biome and tsc. Config in `.fallowrc.jsonc`. Replaced knip + jscpd |
 
 Rejected: oxlint (oxc) — lint-only, formatter (oxfmt) not mature enough yet; would still need Prettier alongside.
 
