@@ -62,5 +62,5 @@ The system SHALL display pushed notifications and, when a notification has an ac
 The system SHALL remove a closed application from the opened-applications list and from the taskbar without deleting that application's feature-level state.
 
 #### Scenario: Reopening a closed application shows prior state
-- **WHEN** the player closes Email after selecting an email, then reopens Email
-- **THEN** Email is displayed and the previously selected email remains selected
+- **WHEN** the player closes an application whose feature store holds state (e.g. the Email stub with a `selectedEmailId` set), then reopens it
+- **THEN** the application is displayed and its feature store state (the previously selected email id) is unchanged

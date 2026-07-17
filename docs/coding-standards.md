@@ -8,9 +8,9 @@ Follow the structure in architecture doc section 15: `app/`, `shell/`, `apps/<fe
 
 ## State ownership
 
-- One Zustand store per concern: `shell/stores/desktop.store.ts`, `game/stores/game.store.ts`, one store per feature app (`apps/<feature>/<feature>.store.ts`).
+- One TanStack Store per concern: `shell/stores/desktop.store.ts`, `game/stores/game.store.ts`, one store per feature app (`apps/<feature>/<feature>.store.ts`).
 - A store owns state only for its concern (see architecture doc section 13, "State Ownership" table). Don't reach into another feature's store — go through `navigateTo` / the Game Event Coordinator instead.
-- Meaningful state lives in a store, not component state — components may unmount (inactive apps aren't kept mounted), so state that must survive belongs in Zustand.
+- Meaningful state lives in a store, not component state — components may unmount (inactive apps aren't kept mounted), so state that must survive belongs in a TanStack Store.
 - Desktop state (what's open/active/notifications) and game state (progression/narrative) are separate stores. Never merge them.
 
 ## Cross-application communication
