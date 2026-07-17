@@ -1,11 +1,18 @@
 ## ADDED Requirements
 
 ### Requirement: Game store owns progression and narrative state
-The system SHALL provide a Zustand store implementing `GameState` (`careerLevel`, `activeAssignmentId`, `completedAssignmentIds`, `applications`, `emails`), holding player progression and narrative data separate from desktop presentation state.
+The system SHALL provide a TanStack Store-backed store implementing `GameState` (`careerLevel`, `activeAssignmentId`, `completedAssignmentIds`, `applications`, `emails`), holding player progression and narrative data separate from desktop presentation state.
 
 #### Scenario: Game store contains no desktop fields
 - **WHEN** the game store state is inspected
 - **THEN** it exposes only career/progression/application/email fields and no `activeAppId`, `openedAppIds` or `notifications` fields
+
+### Requirement: Game state types and fresh-game defaults are defined
+The system SHALL define the `CareerLevel` type as a string union whose first value is `'unemployed'`, minimal `JobApplication` and `GameEmail` interfaces (at least a stable `id` plus the fields needed to round-trip through persistence), and a typed fresh-game initial state: `careerLevel: 'unemployed'`, `activeAssignmentId: null`, and empty `completedAssignmentIds`, `applications` and `emails`.
+
+#### Scenario: Fresh game boots with default state
+- **WHEN** the game boots with no saved game
+- **THEN** the game store holds `careerLevel: 'unemployed'`, no active assignment, and empty completed-assignment, application and email collections
 
 ### Requirement: Game store is the single source of truth for progression fields
 The system SHALL require that `careerLevel`, `activeAssignmentId` and `completedAssignmentIds` are read and written only through the game store, so that feature applications (Profile, SQL Editor) reflect progression state without computing it themselves.

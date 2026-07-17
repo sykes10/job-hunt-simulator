@@ -1,0 +1,42 @@
+import { Database, Globe, Mail, UserRound } from 'lucide-react'
+import { lazy } from 'react'
+import type { AppId, DesktopAppDefinition } from '@/shell/desktop.types'
+
+export const applicationRegistry: Record<AppId, DesktopAppDefinition> = {
+  internet: {
+    id: 'internet',
+    title: 'Internet',
+    icon: Globe,
+    component: lazy(() => import('@/apps/internet/InternetApp')),
+    canClose: true,
+    showOnDesktop: true,
+    showOnTaskbar: true,
+  },
+  email: {
+    id: 'email',
+    title: 'Email',
+    icon: Mail,
+    component: lazy(() => import('@/apps/email/EmailApp')),
+    canClose: true,
+    showOnDesktop: true,
+    showOnTaskbar: true,
+  },
+  profile: {
+    id: 'profile',
+    title: 'Profile',
+    icon: UserRound,
+    component: lazy(() => import('@/apps/profile/ProfileApp')),
+    canClose: true,
+    showOnDesktop: true,
+    showOnTaskbar: true,
+  },
+  'sql-editor': {
+    id: 'sql-editor',
+    title: 'SQL Studio',
+    icon: Database,
+    component: lazy(() => import('@/apps/sql-editor/SqlEditorApp')),
+    canClose: true,
+    showOnDesktop: true,
+    showOnTaskbar: true,
+  },
+}

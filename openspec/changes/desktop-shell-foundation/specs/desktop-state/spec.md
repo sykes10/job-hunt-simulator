@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Desktop store owns presentation state, separate from game state
-The system SHALL provide a Zustand store implementing `DesktopState` (`activeAppId`, `openedAppIds`, `notifications`) that holds only simulated-computer presentation state, with no game-progression or narrative fields.
+The system SHALL provide a TanStack Store-backed store implementing `DesktopState` (`activeAppId`, `openedAppIds`, `notifications`) that holds only simulated-computer presentation state, with no game-progression or narrative fields.
 
 #### Scenario: Desktop store contains no game fields
 - **WHEN** the desktop store state is inspected
@@ -26,7 +26,7 @@ The store SHALL expose `activateApp(appId)`, which sets `activeAppId` to an alre
 - **THEN** `activeAppId` becomes null and `'internet'` remains in `openedAppIds`
 
 ### Requirement: Closing an application removes it from opened and active state
-The store SHALL expose `closeApp(appId)`, which removes the application from `openedAppIds` and, if it was the active application, sets `activeAppId` to null.
+The store SHALL expose `closeApp(appId)`, which removes the application from `openedAppIds` and, if it was the active application, sets `activeAppId` to null. `closeApp` SHALL have no effect when the application's registry definition has `canClose: false`, so non-closable applications are protected against programmatic closes as well as chrome-level ones.
 
 #### Scenario: Closing the active application
 - **WHEN** `closeApp('email')` is called while `email` is the active application
@@ -35,6 +35,10 @@ The store SHALL expose `closeApp(appId)`, which removes the application from `op
 #### Scenario: Closing an inactive application
 - **WHEN** `closeApp('email')` is called while `email` is opened but not active
 - **THEN** `email` is removed from `openedAppIds` and `activeAppId` is unchanged
+
+#### Scenario: Closing a non-closable application is ignored
+- **WHEN** `closeApp(appId)` is called for an opened application whose registry definition has `canClose: false`
+- **THEN** `openedAppIds` and `activeAppId` are unchanged
 
 ### Requirement: Notifications are pushed and dismissed through the store
 The store SHALL expose `pushNotification(notification)`, which appends a `DesktopNotification` to `notifications`, and `dismissNotification(notificationId)`, which removes the matching notification.

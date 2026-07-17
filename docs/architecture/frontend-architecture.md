@@ -176,7 +176,7 @@ flowchart LR
 - React 19
 - TypeScript
 - Vite
-- Zustand
+- TanStack Store
 - Monaco Editor
 - Zod
 - Vitest
@@ -345,9 +345,9 @@ The root presentation component for the computer simulation.
 - Define the bounded desktop viewport.
 
 ```tsx
-export function DesktopShell() {
+export function DesktopSurface() {
   return (
-    <main className="desktop-shell">
+    <main className="desktop-surface">
       <DesktopBackground />
       <DesktopIcons />
       <ApplicationHost />
@@ -414,7 +414,7 @@ export const applicationRegistry: Record<AppId, DesktopAppDefinition> = {
 
 ## 6.4 Application Host
 
-The host renders one active application. Application state is held in Zustand feature stores, so unmounting an inactive application does not discard meaningful state.
+The host renders one active application. Application state is held in TanStack Store feature stores, so unmounting an inactive application does not discard meaningful state.
 
 ```tsx
 export function ApplicationHost() {
@@ -490,7 +490,7 @@ interface DesktopNotification {
 
 # 7. Desktop Store
 
-Zustand owns simulated desktop state.
+A TanStack Store instance owns simulated desktop state.
 
 ```ts
 export interface DesktopState {
@@ -790,13 +790,13 @@ sequenceDiagram
     actor Player
     participant Email as Email Application
     participant Nav as Navigation Service
-    participant SqlState as SQL Editor Store
+    participant GameStore as Game Store
     participant Desktop as Desktop Store
     participant SqlApp as SQL Editor
 
     Player->>Email: Select Open assignment
     Email->>Nav: navigateTo(SQL Editor, assignmentId)
-    Nav->>SqlState: selectAssignment(assignmentId)
+    Nav->>GameStore: setActiveAssignment(assignmentId)
     Nav->>Desktop: openApp("sql-editor")
     Desktop->>SqlApp: Activate application
     SqlApp-->>Player: Display assignment
@@ -891,7 +891,7 @@ src/
 │
 ├── shell/
 │   ├── components/
-│   │   ├── DesktopShell.tsx
+│   │   ├── DesktopSurface.tsx
 │   │   ├── DesktopBackground.tsx
 │   │   ├── DesktopIcons.tsx
 │   │   ├── ApplicationHost.tsx
@@ -997,11 +997,11 @@ Applications communicate through destinations and game commands rather than impo
 
 ## ADR-007 — Avoid an OS or window-manager library
 
-React components, Zustand and CSS are sufficient because the game does not require draggable, resizable or overlapping windows.
+React components, TanStack Store and CSS are sufficient because the game does not require draggable, resizable or overlapping windows.
 
 ## ADR-008 — Store application state outside transient component trees
 
-Meaningful state belongs in Zustand stores. Applications may be unmounted when inactive without losing progress.
+Meaningful state belongs in TanStack Store stores. Applications may be unmounted when inactive without losing progress.
 
 ## ADR-009 — Package authored game content locally
 

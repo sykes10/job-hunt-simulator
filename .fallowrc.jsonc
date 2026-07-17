@@ -1,0 +1,14 @@
+{
+  "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
+  "ignoreExportsUsedInFile": true,
+  // Vitest setup file, referenced from vite.config.ts test.setupFiles
+  "entry": ["src/test/setup.ts"],
+  // Runtime dependency of tailwind-variants; pnpm's strict node_modules
+  // requires it declared even though we never import it directly.
+  "ignoreDependencies": ["tailwind-merge"],
+  "rules": {
+    // tailwindcss is consumed via CSS @import at build time; devDependencies
+    // is the right place for it in a client-only app.
+    "dev-dependency-in-production": "off"
+  }
+}
