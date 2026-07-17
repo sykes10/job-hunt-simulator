@@ -12,6 +12,7 @@ Follow the structure in architecture doc section 15: `app/`, `shell/`, `apps/<fe
 - A store owns state only for its concern (see architecture doc section 13, "State Ownership" table). Don't reach into another feature's store — go through `navigateTo` / the Game Event Coordinator instead.
 - Meaningful state lives in a store, not component state — components may unmount (inactive apps aren't kept mounted), so state that must survive belongs in a TanStack Store.
 - Desktop state (what's open/active/notifications) and game state (progression/narrative) are separate stores. Never merge them.
+- Components subscribe to stores with `useSelector` from `@tanstack/react-store` — never `useStore`, which is a deprecated alias of it. A Biome `noRestrictedImports` rule blocks the deprecated import (see [Lessons Learned](lessons-learned.md)).
 
 ## Cross-application communication
 
@@ -58,6 +59,8 @@ Follow the structure in architecture doc section 15: `app/`, `shell/`, `apps/<fe
 ## Styling and animation
 
 - Tailwind utility classes for styling — no separate CSS files/modules unless a case genuinely needs raw CSS (e.g. keyframes Tailwind can't express).
+- Icons come from lucide-react and are sized with the `size` prop (`<Mail size={16} />`), never with Tailwind `h-*`/`w-*` classes or wrapper spans.
+- Components with visual variants (variant/size/state) define their classes with tailwind-variants (`tv()`) — no hand-concatenated or conditionally template-stringed class lists.
 - Motion for animation — desktop shell transitions (app open/minimize/close, notification enter/exit). Keep animation config colocated with the component it animates, not in a shared "animations" module.
 - Feature apps don't invent their own animation approach — reuse shared motion variants/transitions from `shared/` where the same effect repeats (e.g. app-frame enter/exit).
 

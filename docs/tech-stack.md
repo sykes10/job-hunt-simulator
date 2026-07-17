@@ -19,6 +19,8 @@ Always install the latest stable version of a dependency when adding or upgradin
 | Styling | Tailwind CSS | Utility-first, colocated with components, no separate CSS-architecture decision needed per app |
 | Animation | Motion (Framer Motion) | Declarative animation for desktop shell transitions (open/minimize/close, notifications) |
 | Reusable UI primitives | shadcn/ui, or hand-rolled | shadcn/ui components are copied into `shared/components/` and owned/edited like our own code — not an npm dependency. Use it for generic primitives (button, dialog, dropdown); hand-roll anything simulated-OS-specific (desktop icons, taskbar, app frame chrome) |
+| Icons | lucide-react | Consistent icon set; sized via the `size` prop, not Tailwind width/height classes |
+| Component class variants | tailwind-variants | `tv()` for variantful components (e.g. Button variant/size) instead of hand-concatenated class strings |
 
 ## SQL platform
 
@@ -52,6 +54,7 @@ DuckDB runtime state is never persisted — challenge databases are recreated de
 
 | Piece | Choice | Why |
 |---|---|---|
+| Package manager | pnpm | Faster installs, strict node_modules, content-addressed store |
 | Lint + format | Biome | Single tool/config for lint and format, replaces ESLint+Prettier, fast |
 
 Rejected: oxlint (oxc) — lint-only, formatter (oxfmt) not mature enough yet; would still need Prettier alongside.

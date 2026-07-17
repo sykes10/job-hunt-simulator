@@ -1,0 +1,33 @@
+import { describe, expect, it } from 'vitest'
+import { makeValidSave } from './save-game.fixture'
+import { SAVE_GAME_VERSION, savedGameSchema } from './save-game.schema'
+
+describe('savedGameSchema', () => {
+  it('accepts a valid save', () => {
+    const result = savedGameSchema.safeParse(makeValidSave())
+
+    expect(result.success).toBe(true)
+  })
+
+  it('rejects a save with a missing slice', () => {
+    const { desktop: _desktop, ...withoutDesktop } = makeValidSave()
+
+    expect(savedGameSchema.safeParse(withoutDesktop).success).toBe(false)
+  })
+
+  it('rejects an unknown save version', () => {
+    const save = { ...makeValidSave(), version: SAVE_GAME_VERSION + 1 }
+
+    expect(savedGameSchema.safeParse(save).success).toBe(false)
+  })
+
+  it('rejects an invalid app id in desktop state', () => {
+    const save = makeValidSave()
+    const corrupted = {
+      ...save,
+      desktop: { ...save.desktop, openedAppIds: ['email', 'terminal'] },
+    }
+
+    expect(savedGameSchema.safeParse(corrupted).success).toBe(false)
+  })
+})
