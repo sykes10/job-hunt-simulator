@@ -56,6 +56,7 @@ DuckDB runtime state is never persisted — challenge databases are recreated de
 |---|---|---|
 | Package manager | pnpm | Faster installs, strict node_modules, content-addressed store |
 | Lint + format | Biome | Single tool/config for lint and format, replaces ESLint+Prettier, fast |
+| Dead-code detection | knip | Flags unused files, exports, and dependencies; part of the `pnpm check` gate alongside Biome and tsc |
 
 Rejected: oxlint (oxc) — lint-only, formatter (oxfmt) not mature enough yet; would still need Prettier alongside.
 

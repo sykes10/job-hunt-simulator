@@ -67,7 +67,8 @@ Follow the structure in architecture doc section 15: `app/`, `shell/`, `apps/<fe
 ## Code quality
 
 - Biome is source of truth for lint + format. No ESLint, no Prettier alongside it.
-- Run `biome check` before commit; CI should fail on lint/format violations, not just warn.
+- The quality gate is `pnpm check` (Biome + `tsc --noEmit` + knip); run it before commit, and CI should fail on any of the three, not just warn.
+- knip failures mean dead code or an undeclared/unused dependency — fix the code, don't reach for ignore entries unless it's a genuine false positive (documented inline in `knip.json`).
 - Don't hand-tune formatting style in editors — let Biome format on save.
 
 ## Dependency versions
