@@ -71,6 +71,10 @@ Follow the structure in architecture doc section 15: `app/`, `shell/`, `apps/<fe
 
 - Always add/upgrade to the latest stable release. Pin below latest only for a documented compatibility reason (inline `package.json` comment or an ADR in the architecture doc) — not as a default caution.
 
+## Lessons learned
+
+When a bug or rework reveals a missing rule, add it above (the relevant section) and log the entry in [Lessons Learned](lessons-learned.md) with a link back here. Check that doc when something feels like a repeat mistake.
+
 ## General
 
 - TypeScript strict — no `any` at feature boundaries; validate external/untyped data (content, save-game, worker messages) with Zod at the boundary, then trust the type internally.

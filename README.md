@@ -12,6 +12,7 @@ Greenfield. Architecture written (`docs/architecture/frontend-architecture.md`),
 - [Coding Standards](docs/coding-standards.md) — conventions for this codebase
 - [Design](docs/design.md) — visual style guide (placeholder)
 - [Content Authoring](docs/content-authoring.md) — jobs/emails/assignments/docs conventions (placeholder)
+- [Lessons Learned](docs/lessons-learned.md) — mistakes made and the rule each one produced
 - [Frontend Architecture](docs/architecture/frontend-architecture.md) — C4 diagrams, ADRs, component boundaries
 - `openspec/` — active/archived change proposals and specs (OpenSpec workflow)
 
