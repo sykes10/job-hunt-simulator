@@ -1,13 +1,242 @@
 import { useSelector } from '@tanstack/react-store'
-import { AppPlaceholder } from '@/shared/components/AppPlaceholder'
-import { internetStore } from './internet.store'
+import { documentationPages } from '@/content/documentation/pages'
+import { jobs } from '@/content/jobs/jobs'
+import type { DocumentationPage } from '@/content/schemas/documentation-page.schema'
+import type { Job } from '@/content/schemas/job.schema'
+import { gameStore, submitApplication } from '@/game/stores/game.store'
+import { Button } from '@/shared/components/Button'
+import { internetStore, selectResource, setActiveView } from './internet.store'
+import type { InternetView } from './internet.types'
 
 export default function InternetApp() {
   const activeView = useSelector(internetStore, (state) => state.activeView)
+  const selectedResourceId = useSelector(
+    internetStore,
+    (state) => state.selectedResourceId,
+  )
+
+  function handleTabSelect(view: InternetView): void {
+    setActiveView(view)
+    selectResource(null)
+  }
 
   return (
-    <AppPlaceholder title="Internet">
-      <p data-testid="internet-active-view">Active view: {activeView}</p>
-    </AppPlaceholder>
+    <div className="flex h-full flex-col">
+      <div
+        role="tablist"
+        aria-label="Internet"
+        className="flex gap-1 border-b border-slate-700 p-2"
+      >
+        <TabButton
+          label="Job Search"
+          view="job-search"
+          activeView={activeView}
+          onSelect={handleTabSelect}
+        />
+        <TabButton
+          label="Documentation"
+          view="documentation"
+          activeView={activeView}
+          onSelect={handleTabSelect}
+        />
+      </div>
+      <div className="flex flex-1 overflow-hidden">
+        {activeView === 'job-search' ? (
+          <JobSearchTab selectedResourceId={selectedResourceId} />
+        ) : activeView === 'documentation' ? (
+          <DocumentationTab selectedResourceId={selectedResourceId} />
+        ) : null}
+      </div>
+    </div>
+  )
+}
+
+interface TabButtonProps {
+  label: string
+  view: InternetView
+  activeView: InternetView
+  onSelect: (view: InternetView) => void
+}
+
+function TabButton({ label, view, activeView, onSelect }: TabButtonProps) {
+  return (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={activeView === view}
+      onClick={() => onSelect(view)}
+      className={`rounded px-3 py-1 text-sm hover:bg-white/10 ${
+        activeView === view ? 'bg-white/10 font-semibold' : ''
+      }`}
+    >
+      {label}
+    </button>
+  )
+}
+
+interface JobSearchTabProps {
+  selectedResourceId: string | null
+}
+
+function JobSearchTab({ selectedResourceId }: JobSearchTabProps) {
+  const applications = useSelector(gameStore, (state) => state.applications)
+  const selectedJob = jobs.find((job) => job.id === selectedResourceId) ?? null
+
+  return (
+    <>
+      <div className="w-64 shrink-0 overflow-auto border-r border-slate-700 p-2">
+        <ul aria-label="Job listings" className="flex flex-col gap-1">
+          {jobs.map((job) => (
+            <JobListItem
+              key={job.id}
+              job={job}
+              isSelected={job.id === selectedResourceId}
+              isApplied={applications.some(
+                (application) => application.jobId === job.id,
+              )}
+              onSelect={() => selectResource(job.id)}
+            />
+          ))}
+        </ul>
+      </div>
+      <div className="flex-1 overflow-auto p-4">
+        {selectedJob ? (
+          <JobDetail
+            job={selectedJob}
+            isApplied={applications.some(
+              (application) => application.jobId === selectedJob.id,
+            )}
+          />
+        ) : null}
+      </div>
+    </>
+  )
+}
+
+interface JobListItemProps {
+  job: Job
+  isSelected: boolean
+  isApplied: boolean
+  onSelect: () => void
+}
+
+function JobListItem({
+  job,
+  isSelected,
+  isApplied,
+  onSelect,
+}: JobListItemProps) {
+  return (
+    <li>
+      <button
+        type="button"
+        aria-current={isSelected}
+        onClick={onSelect}
+        className={`flex w-full flex-col items-start gap-0.5 rounded-md p-2 text-left hover:bg-white/10 ${
+          isSelected ? 'bg-white/10' : ''
+        }`}
+      >
+        <span className="text-sm font-semibold">{job.title}</span>
+        <span className="text-xs text-slate-400">{job.companyName}</span>
+        {isApplied ? (
+          <span className="text-xs text-sky-400">Applied</span>
+        ) : null}
+      </button>
+    </li>
+  )
+}
+
+interface JobDetailProps {
+  job: Job
+  isApplied: boolean
+}
+
+function JobDetail({ job, isApplied }: JobDetailProps) {
+  return (
+    <div className="flex flex-col gap-3">
+      <div>
+        <h2 className="text-base font-semibold">{job.title}</h2>
+        <p className="text-xs text-slate-400">{job.companyName}</p>
+      </div>
+      <p className="text-sm text-slate-200">{job.description}</p>
+      {isApplied ? (
+        <p className="text-sm text-sky-400">Applied</p>
+      ) : (
+        <Button
+          variant="accent"
+          size="sm"
+          onClick={() =>
+            submitApplication({ jobId: job.id, companyName: job.companyName })
+          }
+        >
+          Apply
+        </Button>
+      )}
+    </div>
+  )
+}
+
+interface DocumentationTabProps {
+  selectedResourceId: string | null
+}
+
+function DocumentationTab({ selectedResourceId }: DocumentationTabProps) {
+  const selectedPage =
+    documentationPages.find((page) => page.id === selectedResourceId) ?? null
+
+  return (
+    <>
+      <div className="w-64 shrink-0 overflow-auto border-r border-slate-700 p-2">
+        <ul aria-label="Documentation pages" className="flex flex-col gap-1">
+          {documentationPages.map((page) => (
+            <DocPageListItem
+              key={page.id}
+              page={page}
+              isSelected={page.id === selectedResourceId}
+              onSelect={() => selectResource(page.id)}
+            />
+          ))}
+        </ul>
+      </div>
+      <div className="flex-1 overflow-auto p-4">
+        {selectedPage ? <DocPageDetail page={selectedPage} /> : null}
+      </div>
+    </>
+  )
+}
+
+interface DocPageListItemProps {
+  page: DocumentationPage
+  isSelected: boolean
+  onSelect: () => void
+}
+
+function DocPageListItem({ page, isSelected, onSelect }: DocPageListItemProps) {
+  return (
+    <li>
+      <button
+        type="button"
+        aria-current={isSelected}
+        onClick={onSelect}
+        className={`w-full rounded-md p-2 text-left text-sm hover:bg-white/10 ${
+          isSelected ? 'bg-white/10' : ''
+        }`}
+      >
+        {page.title}
+      </button>
+    </li>
+  )
+}
+
+interface DocPageDetailProps {
+  page: DocumentationPage
+}
+
+function DocPageDetail({ page }: DocPageDetailProps) {
+  return (
+    <div className="flex flex-col gap-3">
+      <h2 className="text-base font-semibold">{page.title}</h2>
+      <p className="text-sm whitespace-pre-wrap text-slate-200">{page.body}</p>
+    </div>
   )
 }

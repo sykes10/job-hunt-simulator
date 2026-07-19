@@ -41,6 +41,26 @@ function setEmailRead(emailId: string, read: boolean): void {
   }))
 }
 
+export function submitApplication({
+  jobId,
+  companyName,
+}: {
+  jobId: string
+  companyName: string
+}): void {
+  gameStore.setState((state) =>
+    state.applications.some((application) => application.jobId === jobId)
+      ? state
+      : {
+          ...state,
+          applications: [
+            ...state.applications,
+            { id: `app-${jobId}`, jobId, companyName, status: 'submitted' },
+          ],
+        },
+  )
+}
+
 export function initializeGameState(persisted: GameState): void {
   gameStore.setState(() => persisted)
 }

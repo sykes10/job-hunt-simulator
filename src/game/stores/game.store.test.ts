@@ -6,6 +6,7 @@ import {
   markEmailUnread,
   resetGameStore,
   setActiveAssignment,
+  submitApplication,
 } from './game.store'
 
 describe('game store', () => {
@@ -95,6 +96,28 @@ describe('game store', () => {
       markEmailRead('does-not-exist')
 
       expect(gameStore.state.emails).toEqual(before)
+    })
+  })
+
+  describe('submitApplication', () => {
+    it('adds a new application with a derived id and submitted status', () => {
+      submitApplication({ jobId: 'job-1', companyName: 'Initech' })
+
+      expect(gameStore.state.applications).toEqual([
+        {
+          id: 'app-job-1',
+          jobId: 'job-1',
+          companyName: 'Initech',
+          status: 'submitted',
+        },
+      ])
+    })
+
+    it('is a no-op when an application for the job already exists', () => {
+      submitApplication({ jobId: 'job-1', companyName: 'Initech' })
+      submitApplication({ jobId: 'job-1', companyName: 'Initech' })
+
+      expect(gameStore.state.applications).toHaveLength(1)
     })
   })
 })
