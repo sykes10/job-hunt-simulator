@@ -1,5 +1,5 @@
 import { Store } from '@tanstack/store'
-import { applicationRegistry } from '@/shell/application-registry'
+import { canCloseByAppId } from '@/shell/application-registry.meta'
 import type {
   AppId,
   DesktopNotification,
@@ -37,7 +37,7 @@ export function minimizeActiveApp(): void {
 }
 
 export function closeApp(appId: AppId): void {
-  if (!applicationRegistry[appId].canClose) return
+  if (!canCloseByAppId[appId]) return
 
   desktopStore.setState((state) => ({
     ...state,

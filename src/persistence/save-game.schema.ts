@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { appDestinationSchema } from '@/game/navigation/app-destination'
 import { careerLevels, jobApplicationStatuses } from '@/game/types/game.types'
 
 export const SAVE_GAME_VERSION = 1
@@ -18,6 +19,12 @@ const gameEmailSchema = z.object({
   subject: z.string(),
   body: z.string(),
   read: z.boolean(),
+  action: z
+    .object({
+      label: z.string(),
+      destination: appDestinationSchema,
+    })
+    .optional(),
 })
 
 const persistedGameStateSchema = z.object({

@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import {
   completeAssignment,
   gameStore,
+  markEmailRead,
+  markEmailUnread,
   resetGameStore,
   setActiveAssignment,
 } from './game.store'
@@ -44,5 +46,55 @@ describe('game store', () => {
       'assign-1',
       'assign-2',
     ])
+  })
+
+  describe('email read state', () => {
+    beforeEach(() => {
+      gameStore.setState((state) => ({
+        ...state,
+        emails: [
+          {
+            id: 'email-1',
+            from: 'hr@initech.example',
+            subject: 'Welcome',
+            body: 'Hello',
+            read: false,
+          },
+          {
+            id: 'email-2',
+            from: 'hr@initech.example',
+            subject: 'Assignment',
+            body: 'Complete this',
+            read: true,
+          },
+        ],
+      }))
+    })
+
+    it('markEmailRead sets the target email read, leaving others untouched', () => {
+      markEmailRead('email-1')
+
+      expect(gameStore.state.emails).toEqual([
+        expect.objectContaining({ id: 'email-1', read: true }),
+        expect.objectContaining({ id: 'email-2', read: true }),
+      ])
+    })
+
+    it('markEmailUnread sets the target email unread, leaving others untouched', () => {
+      markEmailUnread('email-2')
+
+      expect(gameStore.state.emails).toEqual([
+        expect.objectContaining({ id: 'email-1', read: false }),
+        expect.objectContaining({ id: 'email-2', read: false }),
+      ])
+    })
+
+    it('is a no-op when no email matches the id', () => {
+      const before = gameStore.state.emails
+
+      markEmailRead('does-not-exist')
+
+      expect(gameStore.state.emails).toEqual(before)
+    })
   })
 })

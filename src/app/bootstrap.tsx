@@ -1,5 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { seedDevGameState } from '@/game/dev-seed'
 import { initializeGameState } from '@/game/stores/game.store'
 import { startAutoSave } from '@/persistence/auto-save'
 import { persistenceGateway } from '@/persistence/persistence.gateway'
@@ -12,6 +13,7 @@ if (savedGame) {
   initializeGameState(savedGame.game)
   initializeDesktopState(savedGame.desktop)
 }
+seedDevGameState()
 startAutoSave()
 
 const rootElement = document.getElementById('root')

@@ -1,5 +1,6 @@
 import { Database, Globe, Mail, UserRound } from 'lucide-react'
 import { lazy } from 'react'
+import { canCloseByAppId } from '@/shell/application-registry.meta'
 import type { AppId, DesktopAppDefinition } from '@/shell/desktop.types'
 
 export const applicationRegistry: Record<AppId, DesktopAppDefinition> = {
@@ -8,7 +9,7 @@ export const applicationRegistry: Record<AppId, DesktopAppDefinition> = {
     title: 'Internet',
     icon: Globe,
     component: lazy(() => import('@/apps/internet/InternetApp')),
-    canClose: true,
+    canClose: canCloseByAppId.internet,
     showOnDesktop: true,
     showOnTaskbar: true,
   },
@@ -17,7 +18,7 @@ export const applicationRegistry: Record<AppId, DesktopAppDefinition> = {
     title: 'Email',
     icon: Mail,
     component: lazy(() => import('@/apps/email/EmailApp')),
-    canClose: true,
+    canClose: canCloseByAppId.email,
     showOnDesktop: true,
     showOnTaskbar: true,
   },
@@ -26,7 +27,7 @@ export const applicationRegistry: Record<AppId, DesktopAppDefinition> = {
     title: 'Profile',
     icon: UserRound,
     component: lazy(() => import('@/apps/profile/ProfileApp')),
-    canClose: true,
+    canClose: canCloseByAppId.profile,
     showOnDesktop: true,
     showOnTaskbar: true,
   },
@@ -35,7 +36,7 @@ export const applicationRegistry: Record<AppId, DesktopAppDefinition> = {
     title: 'SQL Studio',
     icon: Database,
     component: lazy(() => import('@/apps/sql-editor/SqlEditorApp')),
-    canClose: true,
+    canClose: canCloseByAppId['sql-editor'],
     showOnDesktop: true,
     showOnTaskbar: true,
   },

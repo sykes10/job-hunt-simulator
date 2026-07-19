@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { resetEmailStore } from '@/apps/email/email.store'
+import { gameStore, resetGameStore } from '@/game/stores/game.store'
 import { resetDesktopStore } from '@/shell/stores/desktop.store'
 import { DesktopSurface } from './DesktopSurface'
 
@@ -9,6 +10,7 @@ describe('DesktopSurface', () => {
   beforeEach(() => {
     resetDesktopStore()
     resetEmailStore()
+    resetGameStore()
   })
 
   it('boots with icons and taskbar but no application content', () => {
@@ -25,13 +27,23 @@ describe('DesktopSurface', () => {
 
   it('preserves feature store state across close and reopen', async () => {
     const user = userEvent.setup()
+    gameStore.setState((state) => ({
+      ...state,
+      emails: [
+        {
+          id: 'email-1',
+          from: 'hr@initech.example',
+          subject: 'Welcome',
+          body: 'Hello there',
+          read: false,
+        },
+      ],
+    }))
     render(<DesktopSurface />)
 
     await user.click(screen.getByRole('button', { name: 'Open Email' }))
-    await user.click(
-      await screen.findByRole('button', { name: 'Select first email' }),
-    )
-    expect(screen.getByTestId('selected-email')).toHaveTextContent('email-1')
+    await user.click(await screen.findByRole('button', { name: /Welcome/ }))
+    expect(screen.getByRole('heading', { name: 'Welcome' })).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Close Email' }))
     expect(
@@ -40,9 +52,9 @@ describe('DesktopSurface', () => {
 
     await user.click(screen.getByRole('button', { name: 'Open Email' }))
 
-    expect(await screen.findByTestId('selected-email')).toHaveTextContent(
-      'email-1',
-    )
+    expect(
+      await screen.findByRole('heading', { name: 'Welcome' }),
+    ).toBeInTheDocument()
   })
 
   it('shows only one application at a time while keeping others in the taskbar', async () => {

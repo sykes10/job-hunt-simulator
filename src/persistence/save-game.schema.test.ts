@@ -30,4 +30,32 @@ describe('savedGameSchema', () => {
 
     expect(savedGameSchema.safeParse(corrupted).success).toBe(false)
   })
+
+  it('accepts a save whose email has a valid navigation action', () => {
+    const save = makeValidSave()
+
+    expect(save.game.emails[0]?.action).toBeDefined()
+    expect(savedGameSchema.safeParse(save).success).toBe(true)
+  })
+
+  it('rejects a save whose email action has a malformed destination', () => {
+    const save = makeValidSave()
+    const corrupted = {
+      ...save,
+      game: {
+        ...save.game,
+        emails: [
+          {
+            ...save.game.emails[0],
+            action: {
+              label: 'Open assignment',
+              destination: { appId: 'terminal' },
+            },
+          },
+        ],
+      },
+    }
+
+    expect(savedGameSchema.safeParse(corrupted).success).toBe(false)
+  })
 })

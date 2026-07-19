@@ -23,6 +23,10 @@ export function makeValidSave(): SavedGame {
           subject: 'Hi',
           body: 'Hello',
           read: false,
+          action: {
+            label: 'Open assignment',
+            destination: { appId: 'sql-editor', assignmentId: 'assign-1' },
+          },
         },
       ],
     },

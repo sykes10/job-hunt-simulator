@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import {
   activateApp,
   closeApp,
@@ -9,15 +9,6 @@ import {
   pushNotification,
   resetDesktopStore,
 } from './desktop.store'
-
-vi.mock('@/shell/application-registry', () => ({
-  applicationRegistry: {
-    internet: { id: 'internet', canClose: true },
-    email: { id: 'email', canClose: true },
-    profile: { id: 'profile', canClose: false },
-    'sql-editor': { id: 'sql-editor', canClose: true },
-  },
-}))
 
 describe('desktop store', () => {
   beforeEach(() => {

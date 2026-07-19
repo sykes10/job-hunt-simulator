@@ -24,6 +24,23 @@ export function completeAssignment(assignmentId: string): void {
   )
 }
 
+export function markEmailRead(emailId: string): void {
+  setEmailRead(emailId, true)
+}
+
+export function markEmailUnread(emailId: string): void {
+  setEmailRead(emailId, false)
+}
+
+function setEmailRead(emailId: string, read: boolean): void {
+  gameStore.setState((state) => ({
+    ...state,
+    emails: state.emails.map((email) =>
+      email.id === emailId ? { ...email, read } : email,
+    ),
+  }))
+}
+
 export function initializeGameState(persisted: GameState): void {
   gameStore.setState(() => persisted)
 }

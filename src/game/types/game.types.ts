@@ -1,3 +1,5 @@
+import type { AppDestination } from '@/game/navigation/app-destination'
+
 export const careerLevels = [
   'unemployed',
   'junior',
@@ -29,6 +31,10 @@ export interface GameEmail {
   subject: string
   body: string
   read: boolean
+  action?: {
+    label: string
+    destination: AppDestination
+  }
 }
 
 export interface GameState {
