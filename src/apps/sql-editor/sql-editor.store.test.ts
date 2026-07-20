@@ -52,7 +52,9 @@ describe('sqlEditorStore actions', () => {
     setDraftSql('SELECT * FROM t')
 
     expect(sqlEditorStore.state.draftSql).toBe('SELECT * FROM t')
-    expect(sqlEditorStore.state.draftsByChallengeId['assign-1']).toBe('SELECT * FROM t')
+    expect(sqlEditorStore.state.draftsByChallengeId['assign-1']).toBe(
+      'SELECT * FROM t',
+    )
   })
 
   it('setQueryResult clears any prior query error', () => {

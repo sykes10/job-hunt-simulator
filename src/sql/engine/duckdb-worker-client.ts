@@ -20,9 +20,12 @@ export class DuckDbWorkerClient {
   private readonly pending = new Map<number, PendingRequest>()
 
   constructor() {
-    this.worker = new Worker(new URL('../worker/duckdb.worker.ts', import.meta.url), {
-      type: 'module',
-    })
+    this.worker = new Worker(
+      new URL('../worker/duckdb.worker.ts', import.meta.url),
+      {
+        type: 'module',
+      },
+    )
     this.worker.onmessage = (event: MessageEvent<SqlWorkerResponse>) => {
       this.handleResponse(event.data)
     }
@@ -43,7 +46,10 @@ export class DuckDbWorkerClient {
     request: Extract<SqlWorkerRequest, { type: T }>,
   ): Promise<SqlWorkerResultByType[T]> {
     return new Promise((resolve, reject) => {
-      this.pending.set(request.id, { resolve: resolve as (value: unknown) => void, reject })
+      this.pending.set(request.id, {
+        resolve: resolve as (value: unknown) => void,
+        reject,
+      })
       this.worker.postMessage(request)
     })
   }

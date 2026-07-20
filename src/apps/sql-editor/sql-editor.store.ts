@@ -1,7 +1,10 @@
 import { Store } from '@tanstack/store'
 import type { PersistedSqlEditorState } from '@/persistence/save-game.schema'
 import type { QueryResult } from '@/sql/engine/sql-engine'
-import type { SqlEditorFeatureState, SubmissionFeedback } from './sql-editor.types'
+import type {
+  SqlEditorFeatureState,
+  SubmissionFeedback,
+} from './sql-editor.types'
 
 const initialSqlEditorState: SqlEditorFeatureState = {
   loadedChallengeId: null,
@@ -13,7 +16,9 @@ const initialSqlEditorState: SqlEditorFeatureState = {
   attemptsByChallengeId: {},
 }
 
-export const sqlEditorStore = new Store<SqlEditorFeatureState>(initialSqlEditorState)
+export const sqlEditorStore = new Store<SqlEditorFeatureState>(
+  initialSqlEditorState,
+)
 
 /** Loads a challenge's saved draft (if any) and clears prior run/submission state. */
 export function setLoadedChallenge(challengeId: string | null): void {
@@ -33,21 +38,37 @@ export function setDraftSql(sql: string): void {
     return {
       ...state,
       draftSql: sql,
-      draftsByChallengeId: { ...state.draftsByChallengeId, [state.loadedChallengeId]: sql },
+      draftsByChallengeId: {
+        ...state.draftsByChallengeId,
+        [state.loadedChallengeId]: sql,
+      },
     }
   })
 }
 
 export function setQueryResult(result: QueryResult): void {
-  sqlEditorStore.setState((state) => ({ ...state, queryResult: result, queryError: null }))
+  sqlEditorStore.setState((state) => ({
+    ...state,
+    queryResult: result,
+    queryError: null,
+  }))
 }
 
 export function setQueryError(error: string): void {
-  sqlEditorStore.setState((state) => ({ ...state, queryError: error, queryResult: null }))
+  sqlEditorStore.setState((state) => ({
+    ...state,
+    queryError: error,
+    queryResult: null,
+  }))
 }
 
-export function setSubmissionFeedback(feedback: SubmissionFeedback | null): void {
-  sqlEditorStore.setState((state) => ({ ...state, submissionFeedback: feedback }))
+export function setSubmissionFeedback(
+  feedback: SubmissionFeedback | null,
+): void {
+  sqlEditorStore.setState((state) => ({
+    ...state,
+    submissionFeedback: feedback,
+  }))
 }
 
 export function recordAttempt(challengeId: string): void {
@@ -64,12 +85,15 @@ export function recordAttempt(challengeId: string): void {
 export function clearDraft(): void {
   sqlEditorStore.setState((state) => {
     if (!state.loadedChallengeId) return { ...state, draftSql: '' }
-    const { [state.loadedChallengeId]: _removed, ...rest } = state.draftsByChallengeId
+    const { [state.loadedChallengeId]: _removed, ...rest } =
+      state.draftsByChallengeId
     return { ...state, draftSql: '', draftsByChallengeId: rest }
   })
 }
 
-export function initializeSqlEditorPersistedState(persisted: PersistedSqlEditorState): void {
+export function initializeSqlEditorPersistedState(
+  persisted: PersistedSqlEditorState,
+): void {
   sqlEditorStore.setState((state) => ({
     ...state,
     draftsByChallengeId: persisted.draftsByChallengeId,

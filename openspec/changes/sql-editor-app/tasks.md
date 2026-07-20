@@ -42,31 +42,31 @@
 
 ## 7. SQL Editor app UI
 
-- [ ] 7.1 Build `apps/sql-editor/components/InstructionsPanel.tsx`: renders the loaded challenge's `title`/`instructions`
-- [ ] 7.2 Build `apps/sql-editor/components/SchemaBrowser.tsx`: parses table/column names out of the loaded challenge's `schemaSql` and renders them as a simple list/tree
-- [ ] 7.3 Build `apps/sql-editor/components/QueryEditor.tsx`: wraps `@monaco-editor/react` configured for SQL, controlled by `draftSql`, calling `setDraftSql` on change (debounced persistence handled at the store-subscription level per section 8, not per keystroke)
-- [ ] 7.4 Build `apps/sql-editor/components/ResultTable.tsx`: renders `queryResult`'s columns/rows, or `queryError` when the last run failed
-- [ ] 7.5 Build `apps/sql-editor/components/SubmissionFeedback.tsx`: renders success/failure state after a submit
-- [ ] 7.6 Rewrite `apps/sql-editor/SqlEditorApp.tsx`: on mount and on `activeAssignmentId` change, call the Challenge Runner's `loadChallenge`, restoring the persisted draft for that challenge id; render the "no assignment selected" empty state when `activeAssignmentId` is `null`; otherwise render `InstructionsPanel`, `SchemaBrowser`, `QueryEditor`, a Run control (calls `engine.execute`, updates `queryResult`/`queryError`), a Submit control (calls the runner's `validateSubmission`, increments the persisted attempt count, calls `completeAssignment` on a correct result, sets `submissionFeedback`), `ResultTable`, `SubmissionFeedback`, and a Reset control (reloads the challenge per section 4, clears the draft, does not touch attempts/completion)
-- [ ] 7.7 Remove the now-unused `AppPlaceholder` stub content from `SqlEditorApp.tsx`
+- [x] 7.1 Build `apps/sql-editor/components/InstructionsPanel.tsx`: renders the loaded challenge's `title`/`instructions`
+- [x] 7.2 Build `apps/sql-editor/components/SchemaBrowser.tsx`: parses table/column names out of the loaded challenge's `schemaSql` and renders them as a simple list/tree
+- [x] 7.3 Build `apps/sql-editor/components/QueryEditor.tsx`: wraps `@monaco-editor/react` configured for SQL, controlled by `draftSql`, calling `setDraftSql` on change (debounced persistence handled at the store-subscription level per section 8, not per keystroke)
+- [x] 7.4 Build `apps/sql-editor/components/ResultTable.tsx`: renders `queryResult`'s columns/rows, or `queryError` when the last run failed
+- [x] 7.5 Build `apps/sql-editor/components/SubmissionFeedback.tsx`: renders success/failure state after a submit
+- [x] 7.6 Rewrite `apps/sql-editor/SqlEditorApp.tsx`: on mount and on `activeAssignmentId` change, call the Challenge Runner's `loadChallenge`, restoring the persisted draft for that challenge id; render the "no assignment selected" empty state when `activeAssignmentId` is `null`; otherwise render `InstructionsPanel`, `SchemaBrowser`, `QueryEditor`, a Run control (calls `engine.execute`, updates `queryResult`/`queryError`), a Submit control (calls the runner's `validateSubmission`, increments the persisted attempt count, calls `completeAssignment` on a correct result, sets `submissionFeedback`), `ResultTable`, `SubmissionFeedback`, and a Reset control (reloads the challenge per section 4, clears the draft, does not touch attempts/completion)
+- [x] 7.7 Remove the now-unused `AppPlaceholder` stub content from `SqlEditorApp.tsx`
 
 ## 8. Wiring drafts into persistence
 
-- [ ] 8.1 Wire the SQL Editor store's `draftSql` (keyed by `loadedChallengeId`) into the same debounced persisted-field-change subscription pattern the desktop/game stores already use, writing into `applications.sqlEditor.draftsByChallengeId`
-- [ ] 8.2 Confirm attempt-count increments (from section 7.6's Submit control) also flow through that same debounced save path
+- [x] 8.1 Wire the SQL Editor store's `draftSql` (keyed by `loadedChallengeId`) into the same debounced persisted-field-change subscription pattern the desktop/game stores already use, writing into `applications.sqlEditor.draftsByChallengeId`
+- [x] 8.2 Confirm attempt-count increments (from section 7.6's Submit control) also flow through that same debounced save path
 
 ## 9. SQL Editor app tests
 
-- [ ] 9.1 Component test: mounting with `activeAssignmentId: null` renders the empty state, no instructions/editor
-- [ ] 9.2 Component test: mounting with `activeAssignmentId: 'assign-1'` loads and renders that challenge's instructions and schema browser
-- [ ] 9.3 Component test: running a query renders the result table; running an invalid query renders the error state
-- [ ] 9.4 Component test: submitting a correct query marks `'assign-1'` in the game store's `completedAssignmentIds` and shows success feedback
-- [ ] 9.5 Component test: submitting an incorrect query does not add to `completedAssignmentIds` and shows failure feedback
-- [ ] 9.6 Component test: a saved draft (via the persisted `sqlEditor` slice) is restored into the editor on mount
-- [ ] 9.7 Component test: using Reset clears the draft and does not change attempt count or completion status
+- [x] 9.1 Component test: mounting with `activeAssignmentId: null` renders the empty state, no instructions/editor
+- [x] 9.2 Component test: mounting with `activeAssignmentId: 'assign-1'` loads and renders that challenge's instructions and schema browser
+- [x] 9.3 Component test: running a query renders the result table; running an invalid query renders the error state
+- [x] 9.4 Component test: submitting a correct query marks `'assign-1'` in the game store's `completedAssignmentIds` and shows success feedback
+- [x] 9.5 Component test: submitting an incorrect query does not add to `completedAssignmentIds` and shows failure feedback
+- [x] 9.6 Component test: a saved draft (via the persisted `sqlEditor` slice) is restored into the editor on mount
+- [x] 9.7 Component test: using Reset clears the draft and does not change attempt count or completion status
 
 ## 10. Verification
 
-- [ ] 10.1 Run `pnpm check` (Biome + `tsc --noEmit` + fallow) and fix any findings
-- [ ] 10.2 Run `pnpm test` and confirm all unit/component tests pass
+- [x] 10.1 Run `pnpm check` (Biome + `tsc --noEmit` + fallow) and fix any findings
+- [x] 10.2 Run `pnpm test` and confirm all unit/component tests pass
 - [ ] 10.3 Confirm the SQL Editor mounts cleanly in a real browser: run the existing Playwright e2e smoke test, and manually click through opening it from the Email dev-seed's action, running a query, submitting correctly, and reloading to confirm the draft and completion persisted

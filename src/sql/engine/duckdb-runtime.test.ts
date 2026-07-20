@@ -6,7 +6,10 @@ interface FakeArrowTable {
   toArray(): Record<string, unknown>[]
 }
 
-function fakeTable(rows: Record<string, unknown>[], fieldNames: string[]): FakeArrowTable {
+function fakeTable(
+  rows: Record<string, unknown>[],
+  fieldNames: string[],
+): FakeArrowTable {
   return {
     schema: { fields: fieldNames.map((name) => ({ name, type: 'INTEGER' })) },
     toArray: () => rows,
@@ -15,7 +18,10 @@ function fakeTable(rows: Record<string, unknown>[], fieldNames: string[]): FakeA
 
 function makeFakeDb(queryImpl: (sql: string) => FakeArrowTable) {
   const close = vi.fn(async () => {})
-  const connection = { query: vi.fn(async (sql: string) => queryImpl(sql)), close }
+  const connection = {
+    query: vi.fn(async (sql: string) => queryImpl(sql)),
+    close,
+  }
   const connect = vi.fn(async () => connection)
   const reset = vi.fn(async () => null)
   const terminate = vi.fn(async () => {})
@@ -26,7 +32,9 @@ function makeFakeDb(queryImpl: (sql: string) => FakeArrowTable) {
 
 describe('DuckDbRuntime', () => {
   it('executes a query and returns columns, rows and timing', async () => {
-    const { db } = makeFakeDb(() => fakeTable([{ id: 1, name: 'a' }], ['id', 'name']))
+    const { db } = makeFakeDb(() =>
+      fakeTable([{ id: 1, name: 'a' }], ['id', 'name']),
+    )
     const runtime = new DuckDbRuntime(db)
     await runtime.connect()
 
@@ -49,10 +57,16 @@ describe('DuckDbRuntime', () => {
     const runtime = new DuckDbRuntime(db)
     await runtime.connect()
 
-    await runtime.loadChallenge({ schemaSql: 'CREATE TABLE t (id INT)', seedSql: 'INSERT INTO t VALUES (1)' })
+    await runtime.loadChallenge({
+      schemaSql: 'CREATE TABLE t (id INT)',
+      seedSql: 'INSERT INTO t VALUES (1)',
+    })
 
     expect(reset).toHaveBeenCalledTimes(1)
-    expect(executed).toEqual(['CREATE TABLE t (id INT)', 'INSERT INTO t VALUES (1)'])
+    expect(executed).toEqual([
+      'CREATE TABLE t (id INT)',
+      'INSERT INTO t VALUES (1)',
+    ])
   })
 
   it('reset closes the prior connection and opens a fresh one', async () => {

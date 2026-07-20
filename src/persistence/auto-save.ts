@@ -8,7 +8,10 @@ import {
   type PersistenceGateway,
   persistenceGateway,
 } from './persistence.gateway'
-import type { PersistedApplicationsState, PersistedDesktopState } from './save-game.schema'
+import type {
+  PersistedApplicationsState,
+  PersistedDesktopState,
+} from './save-game.schema'
 
 const AUTO_SAVE_WAIT_MS = 500
 

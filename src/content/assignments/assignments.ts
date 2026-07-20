@@ -1,12 +1,15 @@
-import { type SqlChallenge, sqlChallengeSchema } from '@/content/schemas/sql-challenge.schema'
+import {
+  type SqlChallenge,
+  sqlChallengeSchema,
+} from '@/content/schemas/sql-challenge.schema'
 
 export const assignments: SqlChallenge[] = sqlChallengeSchema.array().parse([
   {
     id: 'assign-1',
-    title: "Initech: Top Customers by Completed Orders",
+    title: 'Initech: Top Customers by Completed Orders',
     instructions:
       "Initech's sales team wants a report of completed-order revenue per customer. " +
-      'Write a query that returns each customer\'s name and the total amount of their ' +
+      "Write a query that returns each customer's name and the total amount of their " +
       "'completed' orders, for customers with at least one completed order, sorted by " +
       'total amount from highest to lowest.',
     database: {

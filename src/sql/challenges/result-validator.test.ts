@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest'
 import type { QueryResult } from '@/sql/engine/sql-engine'
 import { compareQueryResults } from './result-validator'
 
-function makeResult(rows: unknown[][], columns = [{ name: 'id', type: 'INTEGER' }]): QueryResult {
+function makeResult(
+  rows: unknown[][],
+  columns = [{ name: 'id', type: 'INTEGER' }],
+): QueryResult {
   return { columns, rows, executionTimeMs: 0 }
 }
 

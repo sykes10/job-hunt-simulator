@@ -9,7 +9,10 @@ export function findChallenge(challengeId: string): SqlChallenge | undefined {
 }
 
 /** Resets the engine and (re)creates the challenge's schema and seed data (architecture 10.3). */
-export async function loadChallenge(engine: SqlEngine, challenge: SqlChallenge): Promise<void> {
+export async function loadChallenge(
+  engine: SqlEngine,
+  challenge: SqlChallenge,
+): Promise<void> {
   await engine.loadChallenge({
     schemaSql: challenge.database.schemaSql,
     seedSql: challenge.database.seedSql,
@@ -34,7 +37,10 @@ export async function validateSubmission(
   const resultsMatch = compareQueryResults(playerResult, expectedResult, {
     ordered: challenge.validation.orderedResults,
   })
-  const conceptCheck = validateRequiredConcepts(playerSql, challenge.validation.requiredConcepts)
+  const conceptCheck = validateRequiredConcepts(
+    playerSql,
+    challenge.validation.requiredConcepts,
+  )
 
   return { correct: resultsMatch && conceptCheck.passed }
 }

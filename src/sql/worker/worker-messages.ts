@@ -57,4 +57,6 @@ export interface SqlWorkerErrorResponse {
   error: string
 }
 
-export type SqlWorkerResponse = SqlWorkerSuccessResponse | SqlWorkerErrorResponse
+export type SqlWorkerResponse =
+  | SqlWorkerSuccessResponse
+  | SqlWorkerErrorResponse

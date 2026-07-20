@@ -30,7 +30,9 @@ export function compareQueryResults(
   if (!namesMatch) return false
 
   if (ordered) {
-    return actual.rows.every((row, index) => rowKey(row) === rowKey(expected.rows[index] ?? []))
+    return actual.rows.every(
+      (row, index) => rowKey(row) === rowKey(expected.rows[index] ?? []),
+    )
   }
 
   const actualKeys = sortedRowKeys(actual.rows)

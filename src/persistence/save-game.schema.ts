@@ -62,5 +62,7 @@ export const savedGameSchema = z.object({
 export type SavedGame = z.infer<typeof savedGameSchema>
 export type PersistedGameState = z.infer<typeof persistedGameStateSchema>
 export type PersistedDesktopState = z.infer<typeof persistedDesktopStateSchema>
-export type PersistedApplicationsState = z.infer<typeof persistedApplicationsStateSchema>
+export type PersistedApplicationsState = z.infer<
+  typeof persistedApplicationsStateSchema
+>
 export type PersistedSqlEditorState = z.infer<typeof sqlEditorStateSchema>

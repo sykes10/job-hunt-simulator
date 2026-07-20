@@ -3,14 +3,19 @@ import type { QueryResult } from './sql-engine'
 
 type ArrowTable = Awaited<ReturnType<AsyncDuckDBConnection['query']>>
 
-function toQueryResult(table: ArrowTable, executionTimeMs: number): QueryResult {
+function toQueryResult(
+  table: ArrowTable,
+  executionTimeMs: number,
+): QueryResult {
   const columns = table.schema.fields.map((field) => ({
     name: field.name,
     type: String(field.type),
   }))
   const rows = table
     .toArray()
-    .map((row) => columns.map((column) => (row as Record<string, unknown>)[column.name]))
+    .map((row) =>
+      columns.map((column) => (row as Record<string, unknown>)[column.name]),
+    )
   return { columns, rows, executionTimeMs }
 }
 

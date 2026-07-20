@@ -1,8 +1,8 @@
 import * as duckdb from '@duckdb/duckdb-wasm'
-import duckdbWasmEh from '@duckdb/duckdb-wasm/dist/duckdb-eh.wasm?url'
 import duckdbWorkerEh from '@duckdb/duckdb-wasm/dist/duckdb-browser-eh.worker.js?url'
-import duckdbWasmMvp from '@duckdb/duckdb-wasm/dist/duckdb-mvp.wasm?url'
 import duckdbWorkerMvp from '@duckdb/duckdb-wasm/dist/duckdb-browser-mvp.worker.js?url'
+import duckdbWasmEh from '@duckdb/duckdb-wasm/dist/duckdb-eh.wasm?url'
+import duckdbWasmMvp from '@duckdb/duckdb-wasm/dist/duckdb-mvp.wasm?url'
 import { DuckDbRuntime } from '@/sql/engine/duckdb-runtime'
 import type { SqlWorkerRequest, SqlWorkerResponse } from './worker-messages'
 
@@ -21,7 +21,8 @@ let runtimePromise: Promise<DuckDbRuntime> | null = null
 
 async function createRuntime(): Promise<DuckDbRuntime> {
   const bundle = await duckdb.selectBundle(bundles)
-  if (!bundle.mainWorker) throw new Error('No DuckDB-Wasm worker bundle selected')
+  if (!bundle.mainWorker)
+    throw new Error('No DuckDB-Wasm worker bundle selected')
   const innerWorker = await duckdb.createWorker(bundle.mainWorker)
   const db = new duckdb.AsyncDuckDB(new duckdb.VoidLogger(), innerWorker)
   await db.instantiate(bundle.mainModule, bundle.pthreadWorker)
@@ -74,7 +75,11 @@ workerScope.onmessage = (event: MessageEvent<SqlWorkerRequest>) => {
   const request = event.data
   handle(request)
     .then((result) => {
-      const response: SqlWorkerResponse = { id: request.id, ok: true, result } as SqlWorkerResponse
+      const response: SqlWorkerResponse = {
+        id: request.id,
+        ok: true,
+        result,
+      } as SqlWorkerResponse
       workerScope.postMessage(response)
     })
     .catch((error: unknown) => {

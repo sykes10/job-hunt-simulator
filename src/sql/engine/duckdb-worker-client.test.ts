@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { SqlWorkerRequest, SqlWorkerResponse } from '@/sql/worker/worker-messages'
+import type {
+  SqlWorkerRequest,
+  SqlWorkerResponse,
+} from '@/sql/worker/worker-messages'
 
 class FakeWorker {
   onmessage: ((event: MessageEvent<SqlWorkerResponse>) => void) | null = null
@@ -52,7 +55,11 @@ describe('DuckDbWorkerClient', () => {
     const promise = client.execute('SELECT invalid')
     const sent = FakeWorker.lastRequest
 
-    currentWorker.respond({ id: sent?.id ?? 0, ok: false, error: 'syntax error' })
+    currentWorker.respond({
+      id: sent?.id ?? 0,
+      ok: false,
+      error: 'syntax error',
+    })
 
     await expect(promise).rejects.toThrow('syntax error')
   })

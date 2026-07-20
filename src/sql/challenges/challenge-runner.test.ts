@@ -1,10 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { assignments } from '@/content/assignments/assignments'
 import type { QueryResult, SqlEngine } from '@/sql/engine/sql-engine'
-import { findChallenge, loadChallenge, validateSubmission } from './challenge-runner'
+import {
+  findChallenge,
+  loadChallenge,
+  validateSubmission,
+} from './challenge-runner'
 
 const assign1 = assignments[0]
-if (!assign1) throw new Error('Expected the assignments fixture to include assign-1')
+if (!assign1)
+  throw new Error('Expected the assignments fixture to include assign-1')
 
 function makeFakeEngine(queryResults: Record<string, QueryResult>): SqlEngine {
   const loadChallengeCalls: Array<{ schemaSql: string; seedSql: string }> = []
@@ -49,7 +54,10 @@ describe('loadChallenge', () => {
     await loadChallenge(engine, assign1)
 
     expect(calls).toEqual([
-      { schemaSql: assign1.database.schemaSql, seedSql: assign1.database.seedSql },
+      {
+        schemaSql: assign1.database.schemaSql,
+        seedSql: assign1.database.seedSql,
+      },
     ])
   })
 })
@@ -58,13 +66,21 @@ describe('validateSubmission', () => {
   const columns = [{ name: 'customer_name', type: 'VARCHAR' }]
 
   it('passes a query whose results match the expected query', async () => {
-    const result: QueryResult = { columns, rows: [['Acme Corp']], executionTimeMs: 0 }
+    const result: QueryResult = {
+      columns,
+      rows: [['Acme Corp']],
+      executionTimeMs: 0,
+    }
     const engine = makeFakeEngine({
       'SELECT name FROM customers': result,
       [assign1.validation.expectedQuery]: result,
     })
 
-    const outcome = await validateSubmission(engine, 'SELECT name FROM customers', assign1)
+    const outcome = await validateSubmission(
+      engine,
+      'SELECT name FROM customers',
+      assign1,
+    )
 
     expect(outcome.correct).toBe(true)
   })
@@ -83,7 +99,11 @@ describe('validateSubmission', () => {
       },
     })
 
-    const outcome = await validateSubmission(engine, 'SELECT name FROM customers', assign1)
+    const outcome = await validateSubmission(
+      engine,
+      'SELECT name FROM customers',
+      assign1,
+    )
 
     expect(outcome.correct).toBe(false)
   })

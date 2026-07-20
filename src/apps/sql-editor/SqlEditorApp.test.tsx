@@ -1,0 +1,206 @@
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { assignments } from '@/content/assignments/assignments'
+import {
+  gameStore,
+  resetGameStore,
+  setActiveAssignment,
+} from '@/game/stores/game.store'
+import type { QueryResult, SqlEngine } from '@/sql/engine/sql-engine'
+import SqlEditorApp from './SqlEditorApp'
+import {
+  initializeSqlEditorPersistedState,
+  resetSqlEditorStore,
+} from './sql-editor.store'
+
+const assign1 = assignments.find((a) => a.id === 'assign-1')
+if (!assign1) throw new Error('Expected assign-1 to exist')
+
+const fakeEngine: SqlEngine = {
+  initialise: vi.fn(async () => {}),
+  loadChallenge: vi.fn(async () => {}),
+  execute: vi.fn(async (_query: string) => ({
+    columns: [],
+    rows: [],
+    executionTimeMs: 0,
+  })),
+  reset: vi.fn(async () => {}),
+  dispose: vi.fn(async () => {}),
+}
+
+vi.mock('@/sql/engine/duckdb-sql-engine', () => ({
+  DuckDbSqlEngine: vi.fn(function DuckDbSqlEngineStub() {
+    return fakeEngine
+  }),
+}))
+
+vi.mock('@monaco-editor/react', () => ({
+  default: ({
+    value,
+    onChange,
+  }: {
+    value: string
+    onChange: (value: string) => void
+  }) => (
+    <textarea
+      aria-label="Query"
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+    />
+  ),
+}))
+
+function setExecuteResult(result: QueryResult): void {
+  vi.mocked(fakeEngine.execute).mockImplementation(async () => result)
+}
+
+function setExecuteImpl(impl: (query: string) => Promise<QueryResult>): void {
+  vi.mocked(fakeEngine.execute).mockImplementation(impl)
+}
+
+describe('SqlEditorApp', () => {
+  beforeEach(() => {
+    resetGameStore()
+    resetSqlEditorStore()
+    vi.mocked(fakeEngine.execute).mockClear()
+    vi.mocked(fakeEngine.loadChallenge).mockClear()
+    setExecuteResult({ columns: [], rows: [], executionTimeMs: 0 })
+  })
+
+  it('renders an empty state when there is no active assignment', () => {
+    render(<SqlEditorApp />)
+
+    expect(screen.getByText('No assignment selected.')).toBeInTheDocument()
+  })
+
+  it('loads and renders the active challenge instructions and schema', async () => {
+    setActiveAssignment('assign-1')
+
+    render(<SqlEditorApp />)
+
+    expect(
+      await screen.findByRole('heading', { name: assign1.title }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('customers')).toBeInTheDocument()
+    expect(screen.getByText('orders')).toBeInTheDocument()
+  })
+
+  it('running a query renders the result table', async () => {
+    const user = userEvent.setup()
+    setActiveAssignment('assign-1')
+    setExecuteResult({
+      columns: [{ name: 'id', type: 'INTEGER' }],
+      rows: [[1]],
+      executionTimeMs: 1,
+    })
+    render(<SqlEditorApp />)
+    await screen.findByRole('heading', { name: assign1.title })
+
+    await user.click(screen.getByRole('button', { name: 'Run' }))
+
+    expect(
+      await screen.findByRole('columnheader', { name: 'id' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('cell', { name: '1' })).toBeInTheDocument()
+  })
+
+  it('running an invalid query renders the error state', async () => {
+    const user = userEvent.setup()
+    setActiveAssignment('assign-1')
+    setExecuteImpl(async () => {
+      throw new Error('syntax error')
+    })
+    render(<SqlEditorApp />)
+    await screen.findByRole('heading', { name: assign1.title })
+
+    await user.click(screen.getByRole('button', { name: 'Run' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('syntax error')
+  })
+
+  it('submitting a correct query completes the assignment and shows success feedback', async () => {
+    const user = userEvent.setup()
+    setActiveAssignment('assign-1')
+    const matchingResult: QueryResult = {
+      columns: [{ name: 'customer_name', type: 'VARCHAR' }],
+      rows: [['Acme Corp']],
+      executionTimeMs: 0,
+    }
+    setExecuteResult(matchingResult)
+    render(<SqlEditorApp />)
+    await screen.findByRole('heading', { name: assign1.title })
+
+    await user.click(screen.getByRole('button', { name: 'Submit' }))
+
+    expect(
+      await screen.findByText('Correct! Assignment complete.'),
+    ).toBeInTheDocument()
+    expect(gameStore.state.completedAssignmentIds).toContain('assign-1')
+  })
+
+  it('submitting an incorrect query does not complete the assignment', async () => {
+    const user = userEvent.setup()
+    setActiveAssignment('assign-1')
+    let call = 0
+    setExecuteImpl(async () => {
+      call += 1
+      return {
+        columns: [{ name: 'customer_name', type: 'VARCHAR' }],
+        rows: [[call === 1 ? 'Wrong Corp' : 'Acme Corp']],
+        executionTimeMs: 0,
+      }
+    })
+    render(<SqlEditorApp />)
+    await screen.findByRole('heading', { name: assign1.title })
+
+    await user.click(screen.getByRole('button', { name: 'Submit' }))
+
+    expect(
+      await screen.findByText(
+        "Not quite — results don't match yet. Try again.",
+      ),
+    ).toBeInTheDocument()
+    expect(gameStore.state.completedAssignmentIds).not.toContain('assign-1')
+  })
+
+  it('restores a saved draft into the editor on mount', async () => {
+    initializeSqlEditorPersistedState({
+      draftsByChallengeId: { 'assign-1': 'SELECT * FROM customers' },
+      attemptsByChallengeId: {},
+    })
+    setActiveAssignment('assign-1')
+
+    render(<SqlEditorApp />)
+
+    expect(await screen.findByRole('textbox', { name: 'Query' })).toHaveValue(
+      'SELECT * FROM customers',
+    )
+  })
+
+  it('reset clears the draft without changing attempt count or completion', async () => {
+    const user = userEvent.setup()
+    setActiveAssignment('assign-1')
+    let call = 0
+    setExecuteImpl(async () => {
+      call += 1
+      return {
+        columns: [{ name: 'customer_name', type: 'VARCHAR' }],
+        rows: [[call === 1 ? 'Wrong Corp' : 'Acme Corp']],
+        executionTimeMs: 0,
+      }
+    })
+    render(<SqlEditorApp />)
+    await screen.findByRole('heading', { name: assign1.title })
+
+    const editor = screen.getByRole('textbox', { name: 'Query' })
+    await user.type(editor, 'SELECT 1')
+    await user.click(screen.getByRole('button', { name: 'Submit' }))
+    await screen.findByText("Not quite — results don't match yet. Try again.")
+
+    await user.click(screen.getByRole('button', { name: 'Reset' }))
+
+    await waitFor(() => expect(editor).toHaveValue(''))
+    expect(gameStore.state.completedAssignmentIds).not.toContain('assign-1')
+  })
+})
