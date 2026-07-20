@@ -29,11 +29,19 @@ The system SHALL define a `SavedGame` shape (`version`, `savedAt`, `game`, `desk
 - **THEN** the gateway returns no saved game (fresh state) instead of throwing an unhandled error
 
 ### Requirement: Persistence includes only designated fields
-The system SHALL persist the game slice (`careerLevel`, `activeAssignmentId`, `completedAssignmentIds`, `applications`, `emails`) and the desktop slice (`openedAppIds`, `activeAppId`); it SHALL NOT persist notifications or other transient UI state. The `SavedGame.applications` slice SHALL ship in this change as a versioned empty placeholder that later feature-application changes extend (SQL drafts and attempts, active Internet tab, email read state land with those changes).
+The system SHALL persist the game slice (`careerLevel`, `activeAssignmentId`, `completedAssignmentIds`, `applications`, `emails`), the desktop slice (`openedAppIds`, `activeAppId`), and an `applications.sqlEditor` slice (`draftsByChallengeId: Record<string, string>`, `attemptsByChallengeId: Record<string, number>`); it SHALL NOT persist notifications, other transient UI state, or DuckDB/worker/query-result state. Remaining feature-application slices (active Internet tab, email read state) continue to await their own changes.
 
 #### Scenario: Transient state is excluded from a save
 - **WHEN** a save is written while notifications are present in the desktop store
 - **THEN** the resulting `SavedGame` payload contains the desktop's opened/active application state but no notification fields
+
+#### Scenario: SQL Editor drafts and attempts are included in a save
+- **WHEN** a save is written while the SQL Editor has a draft and at least one attempt recorded for a challenge
+- **THEN** the resulting `SavedGame.applications.sqlEditor` payload contains that challenge's draft text and attempt count
+
+#### Scenario: DuckDB runtime state is excluded from a save
+- **WHEN** a save is written while a challenge database is loaded in the SQL engine
+- **THEN** the resulting `SavedGame` payload contains no DuckDB, worker, or query-result data
 
 ### Requirement: State changes are saved automatically and debounced
 The system SHALL subscribe to persisted-field changes in the desktop and game stores and write through the persistence gateway automatically, debounced (via TanStack Pacer) so a burst of state changes collapses into a single storage write. A failed write (e.g. storage quota exceeded) SHALL be caught and reported without throwing or interrupting gameplay.
