@@ -26,7 +26,7 @@ Always install the latest stable version of a dependency when adding or upgradin
 
 | Piece | Choice | Why |
 |---|---|---|
-| SQL engine | DuckDB-Wasm | Handles analytical SQL (joins, aggregation, CTEs, window functions) fully in-browser (ADR-012) |
+| SQL engine | DuckDB-Wasm `^1.32.0` | Handles analytical SQL (joins, aggregation, CTEs, window functions) fully in-browser (ADR-012). Pinned to the last version tagged as a stable (non-`-dev`) release on npm — the package's own `latest` dist-tag currently points to a `-dev` prerelease, which the versioning policy above treats as "not latest stable" |
 | Execution boundary | Web Worker | Keeps SQL init/execution off the main thread so Monaco and desktop UI stay responsive (ADR-013) |
 | Engine abstraction | `SqlEngine` interface | Rest of app depends on the interface, not DuckDB directly — PGlite swap-in stays possible (ADR-014) |
 | Code editor | Monaco Editor | SQL authoring experience; confined to the SQL Editor app only (ADR-011) |
