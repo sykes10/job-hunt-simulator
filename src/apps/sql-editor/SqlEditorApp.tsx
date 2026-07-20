@@ -1,5 +1,5 @@
 import { useSelector } from '@tanstack/react-store'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { completeAssignment, gameStore } from '@/game/stores/game.store'
 import { Button } from '@/shared/components/Button'
 import {
@@ -39,14 +39,22 @@ export default function SqlEditorApp() {
   )
   const [isBusy, setIsBusy] = useState(false)
 
-  const engine: SqlEngine = useMemo(() => new DuckDbSqlEngine(), [])
-  useEffect(() => () => void engine.dispose(), [engine])
+  // Constructing the engine spawns a Web Worker, so it happens in an effect
+  // (not useMemo) — React Strict Mode double-invokes useMemo factories on
+  // mount with no cleanup slot, which would leak the first worker.
+  const [engine, setEngine] = useState<SqlEngine | null>(null)
+  useEffect(() => {
+    const created = new DuckDbSqlEngine()
+    setEngine(created)
+    return () => void created.dispose()
+  }, [])
 
   const challenge = activeAssignmentId
     ? findChallenge(activeAssignmentId)
     : undefined
 
   useEffect(() => {
+    if (!engine) return
     const found = activeAssignmentId
       ? findChallenge(activeAssignmentId)
       : undefined
@@ -65,6 +73,7 @@ export default function SqlEditorApp() {
   }
 
   async function handleRun(): Promise<void> {
+    if (!engine) return
     setIsBusy(true)
     try {
       const result = await engine.execute(draftSql)
@@ -77,11 +86,12 @@ export default function SqlEditorApp() {
   }
 
   async function handleSubmit(): Promise<void> {
-    if (!challenge) return
+    if (!engine || !challenge) return
     setIsBusy(true)
     try {
       const outcome = await validateSubmission(engine, draftSql, challenge)
       recordAttempt(challenge.id)
+      setQueryResult(outcome.playerResult)
       setSubmissionFeedback(outcome.correct ? 'correct' : 'incorrect')
       if (outcome.correct) completeAssignment(challenge.id)
     } catch (error) {
@@ -92,7 +102,7 @@ export default function SqlEditorApp() {
   }
 
   async function handleReset(): Promise<void> {
-    if (!challenge) return
+    if (!engine || !challenge) return
     setIsBusy(true)
     try {
       await loadChallenge(engine, challenge)
@@ -113,18 +123,18 @@ export default function SqlEditorApp() {
           <QueryEditor value={draftSql} onChange={setDraftSql} />
         </div>
         <div className="flex gap-2">
-          <Button size="sm" onClick={handleRun} disabled={isBusy}>
+          <Button size="sm" onClick={handleRun} disabled={isBusy || !engine}>
             Run
           </Button>
           <Button
             variant="accent"
             size="sm"
             onClick={handleSubmit}
-            disabled={isBusy}
+            disabled={isBusy || !engine}
           >
             Submit
           </Button>
-          <Button size="sm" onClick={handleReset} disabled={isBusy}>
+          <Button size="sm" onClick={handleReset} disabled={isBusy || !engine}>
             Reset
           </Button>
         </div>

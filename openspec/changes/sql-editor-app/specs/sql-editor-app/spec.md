@@ -34,15 +34,15 @@ The system SHALL keep the SQL Editor store's current draft in sync with the Mona
 - **THEN** the SQL Editor restores that same draft text for the same challenge
 
 ### Requirement: Submission validates results and gates completion
-The system SHALL, when the player submits, execute both the player's query and the challenge's `validation.expectedQuery` against the loaded database, compare their results per `orderedResults`, increment the persisted attempt count for that challenge, and — only on a correct result match — call `completeAssignment(challengeId)` and render success feedback; an incorrect match renders failure feedback without completing the assignment.
+The system SHALL, when the player submits, execute both the player's query and the challenge's `validation.expectedQuery` against the loaded database, compare their results per `orderedResults`, increment the persisted attempt count for that challenge, render the player's own query results in the result table regardless of outcome, and — only on a correct result match — call `completeAssignment(challengeId)` and render success feedback; an incorrect match renders failure feedback without completing the assignment.
 
 #### Scenario: Correct submission completes the assignment
 - **WHEN** the player submits a query whose results match the expected query's results
-- **THEN** the game store's `completedAssignmentIds` gains the challenge's id and success feedback renders
+- **THEN** the game store's `completedAssignmentIds` gains the challenge's id, success feedback renders, and the result table shows the player's query's results
 
-#### Scenario: Incorrect submission does not complete the assignment
+#### Scenario: Incorrect submission does not complete the assignment, but still shows what the query returned
 - **WHEN** the player submits a query whose results do not match the expected query's results
-- **THEN** `completedAssignmentIds` is unchanged and failure feedback renders
+- **THEN** `completedAssignmentIds` is unchanged, failure feedback renders, and the result table shows the player's query's own results (not blanked out) so they can see what they got
 
 #### Scenario: Every submission increments the attempt count
 - **WHEN** the player submits, correctly or not

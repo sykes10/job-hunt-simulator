@@ -12,9 +12,23 @@ import type { SqlWorkerRequest, SqlWorkerResponse } from './worker-messages'
  * proxies actual query execution to DuckDB-Wasm's own internal worker —
  * SQL execution never touches the main thread either way.
  */
+// Vite's `?url` imports resolve to root-relative paths; DuckDB-Wasm's own
+// internal worker fetches these against a blob: base, where a root-relative
+// path fails to resolve. Absolute URLs (resolved here, against this
+// worker's own script URL) survive that.
+function toAbsoluteUrl(path: string): string {
+  return new URL(path, import.meta.url).href
+}
+
 const bundles: duckdb.DuckDBBundles = {
-  mvp: { mainModule: duckdbWasmMvp, mainWorker: duckdbWorkerMvp },
-  eh: { mainModule: duckdbWasmEh, mainWorker: duckdbWorkerEh },
+  mvp: {
+    mainModule: toAbsoluteUrl(duckdbWasmMvp),
+    mainWorker: toAbsoluteUrl(duckdbWorkerMvp),
+  },
+  eh: {
+    mainModule: toAbsoluteUrl(duckdbWasmEh),
+    mainWorker: toAbsoluteUrl(duckdbWorkerEh),
+  },
 }
 
 let runtimePromise: Promise<DuckDbRuntime> | null = null

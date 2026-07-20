@@ -27,6 +27,10 @@ Constraints already set elsewhere:
 
 **Monaco integration via `@monaco-editor/react`.** Hand-rolling Monaco's Vite worker setup and React lifecycle is significant, well-trodden boilerplate that this wrapper solves; it's still "Monaco Editor" per ADR-011, confined to `apps/sql-editor/components/`.
 
+**Submitting always shows the player's own result set, not just pass/fail.** `validateSubmission` returns `playerResult` alongside `correct`, and the SQL Editor renders it in the result table on every submit — right or wrong. This is a learning tool, not a strict gate: seeing what a wrong query actually returned is how a player debugs their own SQL, and exploration (trying things, seeing what happens) is the point, not a side effect to suppress.
+
+**Engine construction happens in `useEffect`, not `useMemo`.** Building `DuckDbSqlEngine` spawns a Web Worker, so it's a side effect and belongs in `useEffect`, which has a defined cleanup slot. `useMemo`'s factory has no such slot and React Strict Mode (dev only) intentionally double-invokes it on mount to catch impure renders — for a pure computation that's harmless, but for one that spawns a Worker it leaks the first instance while the app ends up holding a second, live one. Discovered via the actual Playwright smoke check the first time it hit a genuine browser (jsdom-based unit tests never had a real `Worker` to leak).
+
 **Validation is result-comparison only.** Per architecture 10.5: run the player's query and the challenge's `validation.expectedQuery` against the same seeded database, compare rows (respecting `orderedResults`) and columns. `validateRequiredConcepts` is implemented as a function that always returns a pass — its signature exists so a later change can implement real structural checks without changing the Challenge Runner's call site.
 
 **Persisted `sqlEditor` slice shape:**

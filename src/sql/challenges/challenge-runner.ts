@@ -1,6 +1,6 @@
 import { assignments } from '@/content/assignments/assignments'
 import type { SqlChallenge } from '@/content/schemas/sql-challenge.schema'
-import type { SqlEngine } from '@/sql/engine/sql-engine'
+import type { QueryResult, SqlEngine } from '@/sql/engine/sql-engine'
 import { validateRequiredConcepts } from './concept-validator'
 import { compareQueryResults } from './result-validator'
 
@@ -21,9 +21,15 @@ export async function loadChallenge(
 
 export interface SubmissionResult {
   correct: boolean
+  playerResult: QueryResult
 }
 
-/** Validates a submission by comparing results, not query text (architecture 10.5). */
+/**
+ * Validates a submission by comparing results, not query text (architecture
+ * 10.5), and always returns the player's own result set — this is a
+ * learning tool, not a pass/fail gate, so an incorrect submission still
+ * shows the player what their query actually returned.
+ */
 export async function validateSubmission(
   engine: SqlEngine,
   playerSql: string,
@@ -42,5 +48,5 @@ export async function validateSubmission(
     challenge.validation.requiredConcepts,
   )
 
-  return { correct: resultsMatch && conceptCheck.passed }
+  return { correct: resultsMatch && conceptCheck.passed, playerResult }
 }

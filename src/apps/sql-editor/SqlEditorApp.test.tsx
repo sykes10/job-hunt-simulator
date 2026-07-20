@@ -162,6 +162,7 @@ describe('SqlEditorApp', () => {
       ),
     ).toBeInTheDocument()
     expect(gameStore.state.completedAssignmentIds).not.toContain('assign-1')
+    expect(screen.getByRole('cell', { name: 'Wrong Corp' })).toBeInTheDocument()
   })
 
   it('restores a saved draft into the editor on mount', async () => {

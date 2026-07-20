@@ -106,5 +106,6 @@ describe('validateSubmission', () => {
     )
 
     expect(outcome.correct).toBe(false)
+    expect(outcome.playerResult.rows).toEqual([['Wrong Corp']])
   })
 })

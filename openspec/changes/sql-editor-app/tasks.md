@@ -69,4 +69,4 @@
 
 - [x] 10.1 Run `pnpm check` (Biome + `tsc --noEmit` + fallow) and fix any findings
 - [x] 10.2 Run `pnpm test` and confirm all unit/component tests pass
-- [ ] 10.3 Confirm the SQL Editor mounts cleanly in a real browser: run the existing Playwright e2e smoke test, and manually click through opening it from the Email dev-seed's action, running a query, submitting correctly, and reloading to confirm the draft and completion persisted
+- [x] 10.3 Confirm the SQL Editor mounts cleanly in a real browser: run the existing Playwright e2e smoke test, and manually click through opening it from the Email dev-seed's action, running a query, submitting correctly, and reloading to confirm the draft and completion persisted
