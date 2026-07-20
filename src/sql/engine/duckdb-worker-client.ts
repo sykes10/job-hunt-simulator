@@ -20,7 +20,7 @@ export class DuckDbWorkerClient {
   private readonly pending = new Map<number, PendingRequest>()
 
   constructor() {
-    this.worker = new Worker(new URL('@/sql/worker/duckdb.worker.ts', import.meta.url), {
+    this.worker = new Worker(new URL('../worker/duckdb.worker.ts', import.meta.url), {
       type: 'module',
     })
     this.worker.onmessage = (event: MessageEvent<SqlWorkerResponse>) => {

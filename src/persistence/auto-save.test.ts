@@ -1,4 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+  resetSqlEditorStore,
+  setDraftSql,
+  setLoadedChallenge,
+} from '@/apps/sql-editor/sql-editor.store'
 import { resetGameStore, setActiveAssignment } from '@/game/stores/game.store'
 import {
   openApp,
@@ -23,6 +28,7 @@ describe('startAutoSave', () => {
     vi.useFakeTimers()
     resetDesktopStore()
     resetGameStore()
+    resetSqlEditorStore()
   })
 
   afterEach(() => {
@@ -47,7 +53,28 @@ describe('startAutoSave', () => {
     expect(gateway.save).toHaveBeenCalledWith({
       game: expect.objectContaining({ activeAssignmentId: 'assign-1' }),
       desktop: { activeAppId: 'internet', openedAppIds: ['email', 'internet'] },
+      applications: { sqlEditor: { draftsByChallengeId: {}, attemptsByChallengeId: {} } },
     })
+  })
+
+  it('includes SQL Editor drafts and attempts in the saved snapshot', () => {
+    const gateway = createGatewaySpy()
+    stop = startAutoSave(gateway, 100)
+
+    setLoadedChallenge('assign-1')
+    setDraftSql('SELECT * FROM customers')
+    vi.advanceTimersByTime(150)
+
+    expect(gateway.save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        applications: {
+          sqlEditor: {
+            draftsByChallengeId: { 'assign-1': 'SELECT * FROM customers' },
+            attemptsByChallengeId: {},
+          },
+        },
+      }),
+    )
   })
 
   it('does not save for notification-only desktop changes', () => {

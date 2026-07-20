@@ -48,6 +48,7 @@ Keyed by challenge id (not a single "current draft") so switching away from an i
 - **Regex-based schema-SQL parsing is fragile against arbitrary SQL** → Mitigation: acceptable because this change authors the one challenge's `schemaSql` itself; if a later content change needs robust parsing, that's the trigger to swap in a real SQL parser or a DuckDB introspection query.
 - **Worker message protocol duplicated by hand instead of using a library** → Mitigation: kept intentionally small (5 message types); revisit if the surface grows.
 - **Concept validation stubbed as always-pass** → Mitigation: called out explicitly in the proposal's non-goals and the `SqlChallenge` schema so it reads as deferred, not forgotten, and a later change can slot in real logic behind the same function signature.
+- **DuckDB-Wasm's Node bundle can't run a genuine end-to-end round-trip under this repo's Vitest/jsdom setup** (Node's `fetch` doesn't support `file:` URLs, which the Node worker polyfill needs for local wasm assets) → Mitigation: `DuckDbRuntime` and `DuckDbWorkerClient` are unit-tested against hand-built fakes of the `AsyncDuckDB`/`Worker` surfaces they call (verifying orchestration: reset-then-schema-then-seed ordering, arrow-table-to-`QueryResult` shape, request/response id correlation, dispose behavior); the real DuckDB-Wasm-in-a-browser-worker path is verified via the Playwright smoke check instead (task 10.3), which is the authoritative environment anyway per ADR-013.
 
 ## Open Questions
 

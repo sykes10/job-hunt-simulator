@@ -3,6 +3,7 @@ import {
   type SaveStorageAdapter,
 } from './local-storage.adapter'
 import {
+  type PersistedApplicationsState,
   type PersistedDesktopState,
   type PersistedGameState,
   SAVE_GAME_VERSION,
@@ -13,6 +14,7 @@ import {
 export interface SaveSnapshot {
   game: PersistedGameState
   desktop: PersistedDesktopState
+  applications: PersistedApplicationsState
 }
 
 export interface PersistenceGateway {
@@ -52,7 +54,7 @@ export function createPersistenceGateway(
         savedAt: new Date().toISOString(),
         game: snapshot.game,
         desktop: snapshot.desktop,
-        applications: {},
+        applications: snapshot.applications,
       }
       try {
         adapter.write(JSON.stringify(savedGame))

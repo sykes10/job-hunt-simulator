@@ -38,6 +38,45 @@ describe('savedGameSchema', () => {
     expect(savedGameSchema.safeParse(save).success).toBe(true)
   })
 
+  it('accepts a save with a valid applications.sqlEditor slice', () => {
+    const save = makeValidSave()
+
+    expect(save.applications.sqlEditor.draftsByChallengeId['assign-1']).toEqual(
+      expect.any(String),
+    )
+    expect(savedGameSchema.safeParse(save).success).toBe(true)
+  })
+
+  it('rejects a save whose sqlEditor draft is not a string', () => {
+    const save = makeValidSave()
+    const corrupted = {
+      ...save,
+      applications: {
+        sqlEditor: {
+          ...save.applications.sqlEditor,
+          draftsByChallengeId: { 'assign-1': 42 },
+        },
+      },
+    }
+
+    expect(savedGameSchema.safeParse(corrupted).success).toBe(false)
+  })
+
+  it('rejects a save whose sqlEditor attempt count is not a number', () => {
+    const save = makeValidSave()
+    const corrupted = {
+      ...save,
+      applications: {
+        sqlEditor: {
+          ...save.applications.sqlEditor,
+          attemptsByChallengeId: { 'assign-1': 'one' },
+        },
+      },
+    }
+
+    expect(savedGameSchema.safeParse(corrupted).success).toBe(false)
+  })
+
   it('rejects a save whose email action has a malformed destination', () => {
     const save = makeValidSave()
     const corrupted = {

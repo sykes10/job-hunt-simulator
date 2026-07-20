@@ -28,15 +28,15 @@ describe('persistence gateway', () => {
 
   it('round-trips a saved snapshot', () => {
     const gateway = createPersistenceGateway(createMemoryAdapter())
-    const { game, desktop } = makeValidSave()
+    const { game, desktop, applications } = makeValidSave()
 
-    gateway.save({ game, desktop })
+    gateway.save({ game, desktop, applications })
     const loaded = gateway.load()
 
     expect(loaded).not.toBeNull()
     expect(loaded?.game).toEqual(game)
     expect(loaded?.desktop).toEqual(desktop)
-    expect(loaded?.applications).toEqual({})
+    expect(loaded?.applications).toEqual(applications)
   })
 
   it('returns null for corrupted (non-JSON) save data', () => {
@@ -64,17 +64,17 @@ describe('persistence gateway', () => {
         },
       }),
     )
-    const { game, desktop } = makeValidSave()
+    const { game, desktop, applications } = makeValidSave()
 
-    expect(() => gateway.save({ game, desktop })).not.toThrow()
+    expect(() => gateway.save({ game, desktop, applications })).not.toThrow()
     expect(consoleError).toHaveBeenCalled()
     consoleError.mockRestore()
   })
 
   it('clear removes the save so the next load is fresh', () => {
     const gateway = createPersistenceGateway(createMemoryAdapter())
-    const { game, desktop } = makeValidSave()
-    gateway.save({ game, desktop })
+    const { game, desktop, applications } = makeValidSave()
+    gateway.save({ game, desktop, applications })
 
     gateway.clear()
 

@@ -31,6 +31,11 @@ export function makeValidSave(): SavedGame {
       ],
     },
     desktop: { activeAppId: 'email', openedAppIds: ['email', 'internet'] },
-    applications: {},
+    applications: {
+      sqlEditor: {
+        draftsByChallengeId: { 'assign-1': 'SELECT * FROM customers' },
+        attemptsByChallengeId: { 'assign-1': 1 },
+      },
+    },
   }
 }

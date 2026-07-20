@@ -40,9 +40,16 @@ const persistedDesktopStateSchema = z.object({
   openedAppIds: z.array(appIdSchema),
 })
 
-// Versioned empty placeholder: feature-application changes add their
-// persisted slices (SQL drafts, Internet tab, email read state) here.
-const persistedApplicationsStateSchema = z.object({})
+const sqlEditorStateSchema = z.object({
+  draftsByChallengeId: z.record(z.string(), z.string()),
+  attemptsByChallengeId: z.record(z.string(), z.number()),
+})
+
+// Remaining feature-application slices (Internet tab, email read state)
+// still await their own changes.
+const persistedApplicationsStateSchema = z.object({
+  sqlEditor: sqlEditorStateSchema,
+})
 
 export const savedGameSchema = z.object({
   version: z.literal(SAVE_GAME_VERSION),
@@ -55,3 +62,5 @@ export const savedGameSchema = z.object({
 export type SavedGame = z.infer<typeof savedGameSchema>
 export type PersistedGameState = z.infer<typeof persistedGameStateSchema>
 export type PersistedDesktopState = z.infer<typeof persistedDesktopStateSchema>
+export type PersistedApplicationsState = z.infer<typeof persistedApplicationsStateSchema>
+export type PersistedSqlEditorState = z.infer<typeof sqlEditorStateSchema>

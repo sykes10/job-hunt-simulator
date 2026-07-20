@@ -1,4 +1,6 @@
 import { debounce } from '@tanstack/pacer'
+import { sqlEditorStore } from '@/apps/sql-editor/sql-editor.store'
+import type { SqlEditorFeatureState } from '@/apps/sql-editor/sql-editor.types'
 import { gameStore } from '@/game/stores/game.store'
 import type { DesktopState } from '@/shell/desktop.types'
 import { desktopStore } from '@/shell/stores/desktop.store'
@@ -6,12 +8,23 @@ import {
   type PersistenceGateway,
   persistenceGateway,
 } from './persistence.gateway'
-import type { PersistedDesktopState } from './save-game.schema'
+import type { PersistedApplicationsState, PersistedDesktopState } from './save-game.schema'
 
 const AUTO_SAVE_WAIT_MS = 500
 
 function selectPersistedDesktop(state: DesktopState): PersistedDesktopState {
   return { activeAppId: state.activeAppId, openedAppIds: state.openedAppIds }
+}
+
+function selectPersistedApplications(
+  sqlEditor: SqlEditorFeatureState,
+): PersistedApplicationsState {
+  return {
+    sqlEditor: {
+      draftsByChallengeId: sqlEditor.draftsByChallengeId,
+      attemptsByChallengeId: sqlEditor.attemptsByChallengeId,
+    },
+  }
 }
 
 function persistedDesktopEquals(
@@ -34,6 +47,7 @@ export function startAutoSave(
       gateway.save({
         game: gameStore.state,
         desktop: selectPersistedDesktop(desktopStore.state),
+        applications: selectPersistedApplications(sqlEditorStore.state),
       })
     },
     { wait },
@@ -56,8 +70,16 @@ export function startAutoSave(
     write()
   })
 
+  let lastSqlEditorState = sqlEditorStore.state
+  const sqlEditorSubscription = sqlEditorStore.subscribe((state) => {
+    if (state === lastSqlEditorState) return
+    lastSqlEditorState = state
+    write()
+  })
+
   return () => {
     desktopSubscription.unsubscribe()
     gameSubscription.unsubscribe()
+    sqlEditorSubscription.unsubscribe()
   }
 }

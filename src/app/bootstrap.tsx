@@ -1,5 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { initializeSqlEditorPersistedState } from '@/apps/sql-editor/sql-editor.store'
 import { seedDevGameState } from '@/game/dev-seed'
 import { initializeGameState } from '@/game/stores/game.store'
 import { startAutoSave } from '@/persistence/auto-save'
@@ -12,6 +13,7 @@ const savedGame = persistenceGateway.load()
 if (savedGame) {
   initializeGameState(savedGame.game)
   initializeDesktopState(savedGame.desktop)
+  initializeSqlEditorPersistedState(savedGame.applications.sqlEditor)
 }
 seedDevGameState()
 startAutoSave()
