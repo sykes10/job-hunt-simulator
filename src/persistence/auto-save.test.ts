@@ -54,7 +54,11 @@ describe('startAutoSave', () => {
       game: expect.objectContaining({ activeAssignmentId: 'assign-1' }),
       desktop: { activeAppId: 'internet', openedAppIds: ['email', 'internet'] },
       applications: {
-        sqlEditor: { draftsByChallengeId: {}, attemptsByChallengeId: {} },
+        sqlEditor: {
+          draftsByChallengeId: {},
+          attemptsByChallengeId: {},
+          hintsRevealedByChallengeId: {},
+        },
       },
     })
   })
@@ -73,6 +77,7 @@ describe('startAutoSave', () => {
           sqlEditor: {
             draftsByChallengeId: { 'assign-1': 'SELECT * FROM customers' },
             attemptsByChallengeId: {},
+            hintsRevealedByChallengeId: {},
           },
         },
       }),

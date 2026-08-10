@@ -1,8 +1,13 @@
-import Editor, { type BeforeMount } from '@monaco-editor/react'
+import Editor, { type BeforeMount, type OnMount } from '@monaco-editor/react'
+import type { editor, Position } from 'monaco-editor'
+import { useEffect, useRef } from 'react'
+import type { ParsedTable } from '../schema-sql-parser'
+import { buildSchemaCompletionItems } from '../sql-completion'
 
 interface QueryEditorProps {
   value: string
   onChange: (value: string) => void
+  schemaTables: ParsedTable[]
 }
 
 const handleBeforeMount: BeforeMount = (monaco) => {
@@ -21,13 +26,59 @@ const handleBeforeMount: BeforeMount = (monaco) => {
   })
 }
 
-export function QueryEditor({ value, onChange }: QueryEditorProps) {
+export function QueryEditor({
+  value,
+  onChange,
+  schemaTables,
+}: QueryEditorProps) {
+  const schemaTablesRef = useRef(schemaTables)
+  useEffect(() => {
+    schemaTablesRef.current = schemaTables
+  }, [schemaTables])
+
+  const disposableRef = useRef<{ dispose(): void } | null>(null)
+  useEffect(() => () => disposableRef.current?.dispose(), [])
+
+  const handleMount: OnMount = (_editor, monaco) => {
+    disposableRef.current = monaco.languages.registerCompletionItemProvider(
+      'sql',
+      {
+        triggerCharacters: ['.', ' '],
+        provideCompletionItems(model: editor.ITextModel, position: Position) {
+          const word = model.getWordUntilPosition(position)
+          const range = {
+            startLineNumber: position.lineNumber,
+            endLineNumber: position.lineNumber,
+            startColumn: word.startColumn,
+            endColumn: word.endColumn,
+          }
+          const items = buildSchemaCompletionItems(schemaTablesRef.current)
+          return {
+            suggestions: items.map((item) => ({
+              label: item.label,
+              insertText: item.insertText,
+              detail: item.detail,
+              kind:
+                item.kind === 'table'
+                  ? monaco.languages.CompletionItemKind.Struct
+                  : monaco.languages.CompletionItemKind.Field,
+              sortText:
+                item.kind === 'table' ? `0_${item.label}` : `1_${item.label}`,
+              range,
+            })),
+          }
+        },
+      },
+    )
+  }
+
   return (
     <Editor
       height="100%"
       language="sql"
       theme="job-hunt-sql"
       beforeMount={handleBeforeMount}
+      onMount={handleMount}
       value={value}
       onChange={(next) => onChange(next ?? '')}
       options={{

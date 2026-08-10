@@ -26,6 +26,7 @@ function selectPersistedApplications(
     sqlEditor: {
       draftsByChallengeId: sqlEditor.draftsByChallengeId,
       attemptsByChallengeId: sqlEditor.attemptsByChallengeId,
+      hintsRevealedByChallengeId: sqlEditor.hintsRevealedByChallengeId,
     },
   }
 }

@@ -43,6 +43,7 @@ const persistedDesktopStateSchema = z.object({
 const sqlEditorStateSchema = z.object({
   draftsByChallengeId: z.record(z.string(), z.string()),
   attemptsByChallengeId: z.record(z.string(), z.number()),
+  hintsRevealedByChallengeId: z.record(z.string(), z.number()).optional(),
 })
 
 // Remaining feature-application slices (Internet tab, email read state)

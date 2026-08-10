@@ -92,10 +92,15 @@ describe('SqlEditorApp', () => {
   it('running a query renders the result table', async () => {
     const user = userEvent.setup()
     setActiveAssignment('assign-1')
-    setExecuteResult({
-      columns: [{ name: 'id', type: 'INTEGER' }],
-      rows: [[1]],
-      executionTimeMs: 1,
+    setExecuteImpl(async (query) => {
+      if (query.includes('LIMIT 5')) {
+        return { columns: [], rows: [], executionTimeMs: 0 }
+      }
+      return {
+        columns: [{ name: 'id', type: 'INTEGER' }],
+        rows: [[1]],
+        executionTimeMs: 1,
+      }
     })
     render(<SqlEditorApp />)
     await screen.findByRole('heading', { name: assign1.title })
@@ -176,7 +181,10 @@ describe('SqlEditorApp', () => {
     const user = userEvent.setup()
     setActiveAssignment('assign-1')
     let call = 0
-    setExecuteImpl(async () => {
+    setExecuteImpl(async (query) => {
+      if (query.includes('LIMIT 5')) {
+        return { columns: [], rows: [], executionTimeMs: 0 }
+      }
       call += 1
       return {
         columns: [{ name: 'customer_name', type: 'VARCHAR' }],
@@ -216,7 +224,10 @@ describe('SqlEditorApp', () => {
     const user = userEvent.setup()
     setActiveAssignment('assign-1')
     let call = 0
-    setExecuteImpl(async () => {
+    setExecuteImpl(async (query) => {
+      if (query.includes('LIMIT 5')) {
+        return { columns: [], rows: [], executionTimeMs: 0 }
+      }
       call += 1
       return {
         columns: [{ name: 'customer_name', type: 'VARCHAR' }],
@@ -236,5 +247,50 @@ describe('SqlEditorApp', () => {
 
     await waitFor(() => expect(editor).toHaveValue(''))
     expect(gameStore.state.completedAssignmentIds).not.toContain('assign-1')
+    expect(screen.getByText('Run a query to see results.')).toBeInTheDocument()
+  })
+
+  it('running two queries keeps both in history and lets you switch between them', async () => {
+    const user = userEvent.setup()
+    setActiveAssignment('assign-1')
+    setExecuteImpl(async (query) => {
+      if (query.includes('LIMIT 5')) {
+        return { columns: [], rows: [], executionTimeMs: 0 }
+      }
+      if (query.includes('customers')) {
+        return {
+          columns: [{ name: 'name', type: 'VARCHAR' }],
+          rows: [['Acme Corp']],
+          executionTimeMs: 0,
+        }
+      }
+      return {
+        columns: [{ name: 'name', type: 'VARCHAR' }],
+        rows: [['Globex Inc']],
+        executionTimeMs: 0,
+      }
+    })
+    render(<SqlEditorApp />)
+    await screen.findByRole('heading', { name: assign1.title })
+    const editor = screen.getByRole('textbox', { name: 'Query' })
+
+    await user.type(editor, 'SELECT * FROM customers')
+    await user.click(screen.getByRole('button', { name: 'Run' }))
+    await screen.findByRole('cell', { name: 'Acme Corp' })
+
+    await user.clear(editor)
+    await user.type(editor, 'SELECT * FROM orders')
+    await user.click(screen.getByRole('button', { name: 'Run' }))
+    await screen.findByRole('cell', { name: 'Globex Inc' })
+
+    expect(screen.getByRole('tab', { name: 'Run 1' })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Run 2' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('tab', { name: 'Run 1' }))
+
+    expect(screen.getByRole('cell', { name: 'Acme Corp' })).toBeInTheDocument()
+    expect(
+      screen.queryByRole('cell', { name: 'Globex Inc' }),
+    ).not.toBeInTheDocument()
   })
 })

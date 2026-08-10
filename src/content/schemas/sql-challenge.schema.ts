@@ -15,6 +15,7 @@ export const sqlChallengeSchema = z.object({
   id: z.string(),
   title: z.string(),
   instructions: z.string(),
+  hints: z.array(z.string()).optional(),
   database: z.object({
     schemaSql: z.string(),
     seedSql: z.string(),

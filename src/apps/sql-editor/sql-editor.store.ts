@@ -2,18 +2,21 @@ import { Store } from '@tanstack/store'
 import type { PersistedSqlEditorState } from '@/persistence/save-game.schema'
 import type { QueryResult } from '@/sql/engine/sql-engine'
 import type {
+  RunKind,
   SqlEditorFeatureState,
   SubmissionFeedback,
 } from './sql-editor.types'
 
+const MAX_RUN_HISTORY = 20
+
 const initialSqlEditorState: SqlEditorFeatureState = {
   loadedChallengeId: null,
   draftSql: '',
-  queryResult: null,
-  queryError: null,
+  runs: [],
   submissionFeedback: null,
   draftsByChallengeId: {},
   attemptsByChallengeId: {},
+  hintsRevealedByChallengeId: {},
 }
 
 export const sqlEditorStore = new Store<SqlEditorFeatureState>(
@@ -26,8 +29,7 @@ export function setLoadedChallenge(challengeId: string | null): void {
     ...state,
     loadedChallengeId: challengeId,
     draftSql: (challengeId && state.draftsByChallengeId[challengeId]) || '',
-    queryResult: null,
-    queryError: null,
+    runs: [],
     submissionFeedback: null,
   }))
 }
@@ -46,20 +48,24 @@ export function setDraftSql(sql: string): void {
   })
 }
 
-export function setQueryResult(result: QueryResult): void {
+/** Adds a new run to the front of the history (most recent first), capped at MAX_RUN_HISTORY. */
+export function appendRun(run: {
+  kind: RunKind
+  sql: string
+  result: QueryResult | null
+  error: string | null
+}): void {
   sqlEditorStore.setState((state) => ({
     ...state,
-    queryResult: result,
-    queryError: null,
+    runs: [{ id: crypto.randomUUID(), ...run }, ...state.runs].slice(
+      0,
+      MAX_RUN_HISTORY,
+    ),
   }))
 }
 
-export function setQueryError(error: string): void {
-  sqlEditorStore.setState((state) => ({
-    ...state,
-    queryError: error,
-    queryResult: null,
-  }))
+export function clearRuns(): void {
+  sqlEditorStore.setState((state) => ({ ...state, runs: [] }))
 }
 
 export function setSubmissionFeedback(
@@ -91,6 +97,20 @@ export function clearDraft(): void {
   })
 }
 
+/** Reveals the next hint for a challenge, clamped to its authored hint count. */
+export function revealNextHint(challengeId: string, hintCount: number): void {
+  sqlEditorStore.setState((state) => ({
+    ...state,
+    hintsRevealedByChallengeId: {
+      ...state.hintsRevealedByChallengeId,
+      [challengeId]: Math.min(
+        (state.hintsRevealedByChallengeId[challengeId] ?? 0) + 1,
+        hintCount,
+      ),
+    },
+  }))
+}
+
 export function initializeSqlEditorPersistedState(
   persisted: PersistedSqlEditorState,
 ): void {
@@ -98,6 +118,7 @@ export function initializeSqlEditorPersistedState(
     ...state,
     draftsByChallengeId: persisted.draftsByChallengeId,
     attemptsByChallengeId: persisted.attemptsByChallengeId,
+    hintsRevealedByChallengeId: persisted.hintsRevealedByChallengeId ?? {},
   }))
 }
 

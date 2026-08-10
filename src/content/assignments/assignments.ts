@@ -12,6 +12,11 @@ export const assignments: SqlChallenge[] = sqlChallengeSchema.array().parse([
       "Write a query that returns each customer's name and the total amount of their " +
       "'completed' orders, for customers with at least one completed order, sorted by " +
       'total amount from highest to lowest.',
+    hints: [
+      "You'll need data from both the `customers` and `orders` tables — think about how to connect them using the id that appears in both.",
+      "Filter down to orders where the status is 'completed' before totaling — then group what's left by customer so you can add up each customer's order amounts.",
+      'Structure: a JOIN between customers and orders, a filter that keeps only completed orders, GROUP BY the customer, SUM the order amounts, and ORDER BY that total from highest to lowest.',
+    ],
     database: {
       schemaSql: `
         CREATE TABLE customers (

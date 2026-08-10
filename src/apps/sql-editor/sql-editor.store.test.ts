@@ -1,14 +1,15 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { QueryResult } from '@/sql/engine/sql-engine'
 import {
+  appendRun,
   clearDraft,
+  clearRuns,
   initializeSqlEditorPersistedState,
   recordAttempt,
   resetSqlEditorStore,
+  revealNextHint,
   setDraftSql,
   setLoadedChallenge,
-  setQueryError,
-  setQueryResult,
   setSubmissionFeedback,
   sqlEditorStore,
 } from './sql-editor.store'
@@ -29,14 +30,19 @@ describe('sqlEditorStore actions', () => {
       draftsByChallengeId: { 'assign-1': 'SELECT 1' },
       attemptsByChallengeId: {},
     })
-    setQueryResult(sampleResult)
+    appendRun({
+      kind: 'run',
+      sql: 'SELECT 1',
+      result: sampleResult,
+      error: null,
+    })
     setSubmissionFeedback('correct')
 
     setLoadedChallenge('assign-1')
 
     expect(sqlEditorStore.state.loadedChallengeId).toBe('assign-1')
     expect(sqlEditorStore.state.draftSql).toBe('SELECT 1')
-    expect(sqlEditorStore.state.queryResult).toBeNull()
+    expect(sqlEditorStore.state.runs).toEqual([])
     expect(sqlEditorStore.state.submissionFeedback).toBeNull()
   })
 
@@ -57,22 +63,61 @@ describe('sqlEditorStore actions', () => {
     )
   })
 
-  it('setQueryResult clears any prior query error', () => {
-    setQueryError('boom')
+  describe('appendRun', () => {
+    it('prepends new runs so the most recent is first', () => {
+      appendRun({
+        kind: 'run',
+        sql: 'SELECT 1',
+        result: sampleResult,
+        error: null,
+      })
+      appendRun({
+        kind: 'run',
+        sql: 'SELECT 2',
+        result: sampleResult,
+        error: null,
+      })
 
-    setQueryResult(sampleResult)
+      expect(sqlEditorStore.state.runs.map((run) => run.sql)).toEqual([
+        'SELECT 2',
+        'SELECT 1',
+      ])
+    })
 
-    expect(sqlEditorStore.state.queryResult).toEqual(sampleResult)
-    expect(sqlEditorStore.state.queryError).toBeNull()
+    it('records an error run with a null result', () => {
+      appendRun({ kind: 'run', sql: 'bad sql', result: null, error: 'boom' })
+
+      expect(sqlEditorStore.state.runs[0]).toEqual(
+        expect.objectContaining({ result: null, error: 'boom' }),
+      )
+    })
+
+    it('caps history at 20 entries', () => {
+      for (let i = 0; i < 25; i += 1) {
+        appendRun({
+          kind: 'run',
+          sql: `SELECT ${i}`,
+          result: sampleResult,
+          error: null,
+        })
+      }
+
+      expect(sqlEditorStore.state.runs).toHaveLength(20)
+      expect(sqlEditorStore.state.runs[0]?.sql).toBe('SELECT 24')
+    })
   })
 
-  it('setQueryError clears any prior query result', () => {
-    setQueryResult(sampleResult)
+  it('clearRuns empties the run history', () => {
+    appendRun({
+      kind: 'run',
+      sql: 'SELECT 1',
+      result: sampleResult,
+      error: null,
+    })
 
-    setQueryError('boom')
+    clearRuns()
 
-    expect(sqlEditorStore.state.queryError).toBe('boom')
-    expect(sqlEditorStore.state.queryResult).toBeNull()
+    expect(sqlEditorStore.state.runs).toEqual([])
   })
 
   it('recordAttempt increments the count for a challenge and leaves others untouched', () => {
@@ -96,5 +141,37 @@ describe('sqlEditorStore actions', () => {
     expect(sqlEditorStore.state.draftSql).toBe('')
     expect(sqlEditorStore.state.draftsByChallengeId['assign-1']).toBeUndefined()
     expect(sqlEditorStore.state.attemptsByChallengeId['assign-1']).toBe(1)
+  })
+
+  describe('revealNextHint', () => {
+    it('increments the revealed count for a challenge, leaving others untouched', () => {
+      revealNextHint('assign-1', 3)
+      revealNextHint('assign-1', 3)
+      revealNextHint('assign-2', 3)
+
+      expect(sqlEditorStore.state.hintsRevealedByChallengeId).toEqual({
+        'assign-1': 2,
+        'assign-2': 1,
+      })
+    })
+
+    it('clamps at the given hint count', () => {
+      revealNextHint('assign-1', 2)
+      revealNextHint('assign-1', 2)
+      revealNextHint('assign-1', 2)
+
+      expect(sqlEditorStore.state.hintsRevealedByChallengeId['assign-1']).toBe(
+        2,
+      )
+    })
+  })
+
+  it('initializeSqlEditorPersistedState defaults hintsRevealedByChallengeId when omitted', () => {
+    initializeSqlEditorPersistedState({
+      draftsByChallengeId: {},
+      attemptsByChallengeId: {},
+    })
+
+    expect(sqlEditorStore.state.hintsRevealedByChallengeId).toEqual({})
   })
 })

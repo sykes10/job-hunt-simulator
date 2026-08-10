@@ -45,4 +45,15 @@ describe('sqlChallengeSchema', () => {
 
     expect(sqlChallengeSchema.safeParse(challenge).success).toBe(false)
   })
+
+  it('accepts a challenge with no hints field', () => {
+    expect(sqlChallengeSchema.safeParse(validChallenge()).success).toBe(true)
+  })
+
+  it('accepts a challenge with an array of hint strings', () => {
+    const challenge = validChallenge()
+    challenge.hints = ['Think about which tables you need.', 'Try a JOIN.']
+
+    expect(sqlChallengeSchema.safeParse(challenge).success).toBe(true)
+  })
 })

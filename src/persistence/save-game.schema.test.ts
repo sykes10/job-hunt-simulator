@@ -77,6 +77,35 @@ describe('savedGameSchema', () => {
     expect(savedGameSchema.safeParse(corrupted).success).toBe(false)
   })
 
+  it('accepts a save whose sqlEditor slice omits hintsRevealedByChallengeId (pre-existing saves)', () => {
+    const save = makeValidSave()
+    const {
+      hintsRevealedByChallengeId: _hintsRevealedByChallengeId,
+      ...sqlEditorWithoutHints
+    } = save.applications.sqlEditor
+    const withoutHints = {
+      ...save,
+      applications: { sqlEditor: sqlEditorWithoutHints },
+    }
+
+    expect(savedGameSchema.safeParse(withoutHints).success).toBe(true)
+  })
+
+  it('rejects a save whose hintsRevealedByChallengeId value is not a number', () => {
+    const save = makeValidSave()
+    const corrupted = {
+      ...save,
+      applications: {
+        sqlEditor: {
+          ...save.applications.sqlEditor,
+          hintsRevealedByChallengeId: { 'assign-1': 'two' },
+        },
+      },
+    }
+
+    expect(savedGameSchema.safeParse(corrupted).success).toBe(false)
+  })
+
   it('rejects a save whose email action has a malformed destination', () => {
     const save = makeValidSave()
     const corrupted = {

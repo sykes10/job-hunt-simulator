@@ -1,5 +1,5 @@
 import { useSelector } from '@tanstack/react-store'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { dispatchGameEvent } from '@/game/events/game-event-coordinator'
 import { gameStore } from '@/game/stores/game.store'
 import { Button } from '@/shared/components/Button'
@@ -10,21 +10,26 @@ import {
 } from '@/sql/challenges/challenge-runner'
 import { DuckDbSqlEngine } from '@/sql/engine/duckdb-sql-engine'
 import type { SqlEngine } from '@/sql/engine/sql-engine'
+import { HintsPanel } from './components/HintsPanel'
 import { InstructionsPanel } from './components/InstructionsPanel'
 import { QueryEditor } from './components/QueryEditor'
 import { ResultTable } from './components/ResultTable'
+import { RunHistory } from './components/RunHistory'
 import { SchemaBrowser } from './components/SchemaBrowser'
 import { SubmissionFeedback } from './components/SubmissionFeedback'
+import { parseSchemaTables } from './schema-sql-parser'
 import {
+  appendRun,
   clearDraft,
+  clearRuns,
   recordAttempt,
+  revealNextHint,
   setDraftSql,
   setLoadedChallenge,
-  setQueryError,
-  setQueryResult,
   setSubmissionFeedback,
   sqlEditorStore,
 } from './sql-editor.store'
+import type { SampleTableData } from './sql-editor.types'
 
 export default function SqlEditorApp() {
   const activeAssignmentId = useSelector(
@@ -32,13 +37,21 @@ export default function SqlEditorApp() {
     (state) => state.activeAssignmentId,
   )
   const draftSql = useSelector(sqlEditorStore, (state) => state.draftSql)
-  const queryResult = useSelector(sqlEditorStore, (state) => state.queryResult)
-  const queryError = useSelector(sqlEditorStore, (state) => state.queryError)
+  const runs = useSelector(sqlEditorStore, (state) => state.runs)
   const submissionFeedback = useSelector(
     sqlEditorStore,
     (state) => state.submissionFeedback,
   )
+  const revealedHintCount = useSelector(sqlEditorStore, (state) =>
+    activeAssignmentId
+      ? (state.hintsRevealedByChallengeId[activeAssignmentId] ?? 0)
+      : 0,
+  )
   const [isBusy, setIsBusy] = useState(false)
+  const [sampleDataByTable, setSampleDataByTable] = useState<
+    Record<string, SampleTableData>
+  >({})
+  const [selectedRunId, setSelectedRunId] = useState<string | null>(null)
 
   // Constructing the engine spawns a Web Worker, so it happens in an effect
   // (not useMemo) — React Strict Mode double-invokes useMemo factories on
@@ -54,15 +67,58 @@ export default function SqlEditorApp() {
     ? findChallenge(activeAssignmentId)
     : undefined
 
+  const schemaTables = useMemo(
+    () => (challenge ? parseSchemaTables(challenge.database.schemaSql) : []),
+    [challenge],
+  )
+
   useEffect(() => {
     if (!engine) return
     const found = activeAssignmentId
       ? findChallenge(activeAssignmentId)
       : undefined
     setLoadedChallenge(found?.id ?? null)
+    setSampleDataByTable({})
     if (!found) return
+
+    let cancelled = false
+    const tables = parseSchemaTables(found.database.schemaSql)
     setIsBusy(true)
-    loadChallenge(engine, found).finally(() => setIsBusy(false))
+    ;(async () => {
+      await loadChallenge(engine, found)
+      if (cancelled) return
+      setSampleDataByTable(
+        Object.fromEntries(
+          tables.map((table) => [table.name, { status: 'loading' as const }]),
+        ),
+      )
+      await Promise.all(
+        tables.map(async (table) => {
+          try {
+            const result = await engine.execute(
+              `SELECT * FROM ${table.name} LIMIT 5`,
+            )
+            if (cancelled) return
+            setSampleDataByTable((prev) => ({
+              ...prev,
+              [table.name]: { status: 'ready', result },
+            }))
+          } catch {
+            if (cancelled) return
+            setSampleDataByTable((prev) => ({
+              ...prev,
+              [table.name]: { status: 'error' },
+            }))
+          }
+        }),
+      )
+    })().finally(() => {
+      if (!cancelled) setIsBusy(false)
+    })
+
+    return () => {
+      cancelled = true
+    }
   }, [activeAssignmentId, engine])
 
   if (!activeAssignmentId || !challenge) {
@@ -78,10 +134,16 @@ export default function SqlEditorApp() {
     setIsBusy(true)
     try {
       const result = await engine.execute(draftSql)
-      setQueryResult(result)
+      appendRun({ kind: 'run', sql: draftSql, result, error: null })
     } catch (error) {
-      setQueryError(error instanceof Error ? error.message : String(error))
+      appendRun({
+        kind: 'run',
+        sql: draftSql,
+        result: null,
+        error: error instanceof Error ? error.message : String(error),
+      })
     } finally {
+      setSelectedRunId(null)
       setIsBusy(false)
     }
   }
@@ -92,7 +154,12 @@ export default function SqlEditorApp() {
     try {
       const outcome = await validateSubmission(engine, draftSql, challenge)
       recordAttempt(challenge.id)
-      setQueryResult(outcome.playerResult)
+      appendRun({
+        kind: 'submit',
+        sql: draftSql,
+        result: outcome.playerResult,
+        error: null,
+      })
       setSubmissionFeedback(outcome.correct ? 'correct' : 'incorrect')
       if (outcome.correct)
         dispatchGameEvent({
@@ -100,8 +167,14 @@ export default function SqlEditorApp() {
           assignmentId: challenge.id,
         })
     } catch (error) {
-      setQueryError(error instanceof Error ? error.message : String(error))
+      appendRun({
+        kind: 'submit',
+        sql: draftSql,
+        result: null,
+        error: error instanceof Error ? error.message : String(error),
+      })
     } finally {
+      setSelectedRunId(null)
       setIsBusy(false)
     }
   }
@@ -112,20 +185,42 @@ export default function SqlEditorApp() {
     try {
       await loadChallenge(engine, challenge)
       clearDraft()
+      clearRuns()
+      setSelectedRunId(null)
     } finally {
       setIsBusy(false)
     }
   }
 
+  function handleRevealHint(): void {
+    if (!challenge) return
+    revealNextHint(challenge.id, challenge.hints?.length ?? 0)
+  }
+
+  const displayedRun =
+    runs.find((run) => run.id === selectedRunId) ?? runs[0] ?? null
+
   return (
-    <div className="grid h-full grid-cols-[16rem_1fr] gap-5 p-5">
+    <div className="grid h-full grid-cols-[23rem_1fr] gap-5 p-5">
       <div className="flex flex-col gap-5 overflow-y-auto">
         <InstructionsPanel challenge={challenge} />
-        <SchemaBrowser schemaSql={challenge.database.schemaSql} />
+        <HintsPanel
+          hints={challenge.hints ?? []}
+          revealedCount={revealedHintCount}
+          onRevealNext={handleRevealHint}
+        />
+        <SchemaBrowser
+          tables={schemaTables}
+          sampleDataByTable={sampleDataByTable}
+        />
       </div>
       <div className="flex min-h-0 flex-col gap-3">
         <div className="h-56 shrink-0 overflow-hidden rounded-lg border border-border-soft">
-          <QueryEditor value={draftSql} onChange={setDraftSql} />
+          <QueryEditor
+            value={draftSql}
+            onChange={setDraftSql}
+            schemaTables={schemaTables}
+          />
         </div>
         <div className="flex gap-2">
           <Button
@@ -154,8 +249,16 @@ export default function SqlEditorApp() {
           </Button>
         </div>
         <SubmissionFeedback feedback={submissionFeedback} />
+        <RunHistory
+          runs={runs}
+          selectedRunId={selectedRunId}
+          onSelect={setSelectedRunId}
+        />
         <div className="min-h-0 flex-1 overflow-auto rounded-lg border border-border-soft bg-surface-raised p-1">
-          <ResultTable result={queryResult} error={queryError} />
+          <ResultTable
+            result={displayedRun?.result ?? null}
+            error={displayedRun?.error ?? null}
+          />
         </div>
       </div>
     </div>

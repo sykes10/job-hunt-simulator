@@ -35,6 +35,7 @@ export function makeValidSave(): SavedGame {
       sqlEditor: {
         draftsByChallengeId: { 'assign-1': 'SELECT * FROM customers' },
         attemptsByChallengeId: { 'assign-1': 1 },
+        hintsRevealedByChallengeId: { 'assign-1': 1 },
       },
     },
   }
