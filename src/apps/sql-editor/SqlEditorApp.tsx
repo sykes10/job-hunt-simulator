@@ -15,6 +15,7 @@ import { InstructionsPanel } from './components/InstructionsPanel'
 import { QueryEditor } from './components/QueryEditor'
 import { ResultTable } from './components/ResultTable'
 import { RunHistory } from './components/RunHistory'
+import { SampleDataPanel } from './components/SampleDataPanel'
 import { SchemaBrowser } from './components/SchemaBrowser'
 import { SubmissionFeedback } from './components/SubmissionFeedback'
 import { parseSchemaTables } from './schema-sql-parser'
@@ -30,6 +31,8 @@ import {
   sqlEditorStore,
 } from './sql-editor.store'
 import type { SampleTableData } from './sql-editor.types'
+
+type ResultsTab = 'schema' | 'data' | 'output'
 
 export default function SqlEditorApp() {
   const activeAssignmentId = useSelector(
@@ -52,6 +55,7 @@ export default function SqlEditorApp() {
     Record<string, SampleTableData>
   >({})
   const [selectedRunId, setSelectedRunId] = useState<string | null>(null)
+  const [resultsTab, setResultsTab] = useState<ResultsTab>('schema')
 
   // Constructing the engine spawns a Web Worker, so it happens in an effect
   // (not useMemo) — React Strict Mode double-invokes useMemo factories on
@@ -79,6 +83,7 @@ export default function SqlEditorApp() {
       : undefined
     setLoadedChallenge(found?.id ?? null)
     setSampleDataByTable({})
+    setResultsTab('schema')
     if (!found) return
 
     let cancelled = false
@@ -144,6 +149,7 @@ export default function SqlEditorApp() {
       })
     } finally {
       setSelectedRunId(null)
+      setResultsTab('output')
       setIsBusy(false)
     }
   }
@@ -175,6 +181,7 @@ export default function SqlEditorApp() {
       })
     } finally {
       setSelectedRunId(null)
+      setResultsTab('output')
       setIsBusy(false)
     }
   }
@@ -201,17 +208,13 @@ export default function SqlEditorApp() {
     runs.find((run) => run.id === selectedRunId) ?? runs[0] ?? null
 
   return (
-    <div className="grid h-full grid-cols-[23rem_1fr] gap-5 p-5">
+    <div className="grid h-full grid-cols-[2fr_3fr] gap-5 p-5">
       <div className="flex flex-col gap-5 overflow-y-auto">
         <InstructionsPanel challenge={challenge} />
         <HintsPanel
           hints={challenge.hints ?? []}
           revealedCount={revealedHintCount}
           onRevealNext={handleRevealHint}
-        />
-        <SchemaBrowser
-          tables={schemaTables}
-          sampleDataByTable={sampleDataByTable}
         />
       </div>
       <div className="flex min-h-0 flex-col gap-3">
@@ -249,18 +252,87 @@ export default function SqlEditorApp() {
           </Button>
         </div>
         <SubmissionFeedback feedback={submissionFeedback} />
-        <RunHistory
-          runs={runs}
-          selectedRunId={selectedRunId}
-          onSelect={setSelectedRunId}
-        />
-        <div className="min-h-0 flex-1 overflow-auto rounded-lg border border-border-soft bg-surface-raised p-1">
-          <ResultTable
-            result={displayedRun?.result ?? null}
-            error={displayedRun?.error ?? null}
+        <div
+          role="tablist"
+          aria-label="Results"
+          className="flex gap-1 border-b border-border-soft pb-2"
+        >
+          <ResultsTabButton
+            label="Schema"
+            tab="schema"
+            activeTab={resultsTab}
+            onSelect={setResultsTab}
           />
+          <ResultsTabButton
+            label="Data"
+            tab="data"
+            activeTab={resultsTab}
+            onSelect={setResultsTab}
+          />
+          <ResultsTabButton
+            label="Output"
+            tab="output"
+            activeTab={resultsTab}
+            onSelect={setResultsTab}
+          />
+        </div>
+        <div className="min-h-0 flex-1 overflow-auto rounded-lg border border-border-soft bg-surface-raised p-3">
+          {resultsTab === 'schema' ? (
+            <SchemaBrowser
+              tables={schemaTables}
+              sampleDataByTable={sampleDataByTable}
+            />
+          ) : resultsTab === 'data' ? (
+            <SampleDataPanel
+              tables={schemaTables}
+              sampleDataByTable={sampleDataByTable}
+            />
+          ) : (
+            <div className="flex flex-col gap-3">
+              <RunHistory
+                runs={runs}
+                selectedRunId={selectedRunId}
+                onSelect={setSelectedRunId}
+              />
+              <ResultTable
+                result={displayedRun?.result ?? null}
+                error={displayedRun?.error ?? null}
+              />
+            </div>
+          )}
         </div>
       </div>
     </div>
+  )
+}
+
+interface ResultsTabButtonProps {
+  label: string
+  tab: ResultsTab
+  activeTab: ResultsTab
+  onSelect: (tab: ResultsTab) => void
+}
+
+function ResultsTabButton({
+  label,
+  tab,
+  activeTab,
+  onSelect,
+}: ResultsTabButtonProps) {
+  const isActive = activeTab === tab
+  return (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={isActive}
+      onClick={() => onSelect(tab)}
+      className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${
+        isActive
+          ? 'bg-sql/15 text-sql'
+          : 'text-ink-muted hover:bg-white/5 hover:text-ink'
+      }`}
+    >
+      {label}
+    </button>
   )
 }

@@ -1,3 +1,4 @@
+import { Copy } from 'lucide-react'
 import { useState } from 'react'
 import type { QueryResultColumn } from '@/sql/engine/sql-engine'
 
@@ -62,21 +63,26 @@ export function DataTable({
                 <td
                   // biome-ignore lint/suspicious/noArrayIndexKey: query result cells have no stable identity
                   key={columnIndex}
-                  className="px-2 py-1.5 font-mono text-ink"
+                  className="group relative px-2 py-1.5 font-mono text-ink"
                 >
                   <button
                     type="button"
                     onClick={() => handleCopy(key, value)}
-                    className="rounded hover:bg-white/10"
+                    className="inline-flex items-center gap-1 rounded hover:bg-white/10"
                     title="Click to copy"
                   >
-                    {String(value)}
-                    {copiedKey === key ? (
-                      <span className="ml-1.5 text-[10px] text-success">
-                        Copied
-                      </span>
-                    ) : null}
+                    <span>{String(value)}</span>
+                    <Copy
+                      size={11}
+                      aria-hidden="true"
+                      className="shrink-0 text-ink-faint opacity-0 transition-opacity group-hover:opacity-100"
+                    />
                   </button>
+                  {copiedKey === key ? (
+                    <span className="pointer-events-none absolute top-0 left-2 -translate-y-full rounded bg-success px-1.5 py-0.5 font-sans text-[10px] font-semibold whitespace-nowrap text-ground">
+                      Copied
+                    </span>
+                  ) : null}
                 </td>
               )
             })}

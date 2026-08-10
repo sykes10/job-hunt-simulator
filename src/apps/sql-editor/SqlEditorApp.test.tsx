@@ -77,7 +77,7 @@ describe('SqlEditorApp', () => {
     expect(screen.getByText('No assignment selected.')).toBeInTheDocument()
   })
 
-  it('loads and renders the active challenge instructions and schema', async () => {
+  it('loads and renders the active challenge instructions, with the Schema tab active by default', async () => {
     setActiveAssignment('assign-1')
 
     render(<SqlEditorApp />)
@@ -85,8 +85,35 @@ describe('SqlEditorApp', () => {
     expect(
       await screen.findByRole('heading', { name: assign1.title }),
     ).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Schema' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
     expect(screen.getByText('customers')).toBeInTheDocument()
     expect(screen.getByText('orders')).toBeInTheDocument()
+  })
+
+  it('the Data tab shows sample rows queried from the seeded database', async () => {
+    const user = userEvent.setup()
+    setActiveAssignment('assign-1')
+    setExecuteImpl(async (query) => {
+      if (query.includes('LIMIT 5')) {
+        return {
+          columns: [{ name: 'name', type: 'VARCHAR' }],
+          rows: [['Acme Corp']],
+          executionTimeMs: 0,
+        }
+      }
+      return { columns: [], rows: [], executionTimeMs: 0 }
+    })
+    render(<SqlEditorApp />)
+    await screen.findByRole('heading', { name: assign1.title })
+
+    await user.click(screen.getByRole('tab', { name: 'Data' }))
+
+    expect(
+      (await screen.findAllByRole('cell', { name: 'Acme Corp' })).length,
+    ).toBeGreaterThan(0)
   })
 
   it('running a query renders the result table', async () => {
@@ -111,6 +138,10 @@ describe('SqlEditorApp', () => {
       await screen.findByRole('columnheader', { name: 'id' }),
     ).toBeInTheDocument()
     expect(screen.getByRole('cell', { name: '1' })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Output' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
   })
 
   it('running an invalid query renders the error state', async () => {
