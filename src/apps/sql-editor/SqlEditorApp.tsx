@@ -1,6 +1,7 @@
 import { useSelector } from '@tanstack/react-store'
 import { useEffect, useState } from 'react'
-import { completeAssignment, gameStore } from '@/game/stores/game.store'
+import { dispatchGameEvent } from '@/game/events/game-event-coordinator'
+import { gameStore } from '@/game/stores/game.store'
 import { Button } from '@/shared/components/Button'
 import {
   findChallenge,
@@ -93,7 +94,11 @@ export default function SqlEditorApp() {
       recordAttempt(challenge.id)
       setQueryResult(outcome.playerResult)
       setSubmissionFeedback(outcome.correct ? 'correct' : 'incorrect')
-      if (outcome.correct) completeAssignment(challenge.id)
+      if (outcome.correct)
+        dispatchGameEvent({
+          type: 'assignment-submitted',
+          assignmentId: challenge.id,
+        })
     } catch (error) {
       setQueryError(error instanceof Error ? error.message : String(error))
     } finally {

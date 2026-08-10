@@ -1,5 +1,11 @@
 import { Store } from '@tanstack/store'
-import { createInitialGameState, type GameState } from '@/game/types/game.types'
+import {
+  careerLevels,
+  createInitialGameState,
+  type GameEmail,
+  type GameState,
+  type JobApplicationStatus,
+} from '@/game/types/game.types'
 
 export const gameStore = new Store<GameState>(createInitialGameState())
 
@@ -59,6 +65,33 @@ export function submitApplication({
           ],
         },
   )
+}
+
+export function addEmail(email: GameEmail): void {
+  gameStore.setState((state) => ({
+    ...state,
+    emails: [...state.emails, email],
+  }))
+}
+
+export function updateApplicationStatus(
+  jobId: string,
+  status: JobApplicationStatus,
+): void {
+  gameStore.setState((state) => ({
+    ...state,
+    applications: state.applications.map((application) =>
+      application.jobId === jobId ? { ...application, status } : application,
+    ),
+  }))
+}
+
+export function advanceCareerLevel(): void {
+  gameStore.setState((state) => {
+    const currentIndex = careerLevels.indexOf(state.careerLevel)
+    const nextLevel = careerLevels[currentIndex + 1]
+    return nextLevel ? { ...state, careerLevel: nextLevel } : state
+  })
 }
 
 export function initializeGameState(persisted: GameState): void {

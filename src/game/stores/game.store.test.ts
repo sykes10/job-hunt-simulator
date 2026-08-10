@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
+  addEmail,
+  advanceCareerLevel,
   completeAssignment,
   gameStore,
   markEmailRead,
@@ -7,6 +9,7 @@ import {
   resetGameStore,
   setActiveAssignment,
   submitApplication,
+  updateApplicationStatus,
 } from './game.store'
 
 describe('game store', () => {
@@ -118,6 +121,70 @@ describe('game store', () => {
       submitApplication({ jobId: 'job-1', companyName: 'Initech' })
 
       expect(gameStore.state.applications).toHaveLength(1)
+    })
+  })
+
+  it('addEmail appends an email to the inbox', () => {
+    addEmail({
+      id: 'email-1',
+      from: 'hr@initech.example',
+      subject: 'Hi',
+      body: 'Hello',
+      read: false,
+    })
+
+    expect(gameStore.state.emails).toEqual([
+      {
+        id: 'email-1',
+        from: 'hr@initech.example',
+        subject: 'Hi',
+        body: 'Hello',
+        read: false,
+      },
+    ])
+  })
+
+  describe('updateApplicationStatus', () => {
+    beforeEach(() => {
+      submitApplication({ jobId: 'job-1', companyName: 'Initech' })
+    })
+
+    it('updates the matching application status, leaving others untouched', () => {
+      updateApplicationStatus('job-1', 'offer')
+
+      expect(gameStore.state.applications).toEqual([
+        expect.objectContaining({ jobId: 'job-1', status: 'offer' }),
+      ])
+    })
+
+    it('is a no-op when no application matches the job id', () => {
+      const before = gameStore.state.applications
+
+      updateApplicationStatus('does-not-exist', 'offer')
+
+      expect(gameStore.state.applications).toEqual(before)
+    })
+  })
+
+  describe('advanceCareerLevel', () => {
+    it('steps through the career level sequence', () => {
+      advanceCareerLevel()
+      expect(gameStore.state.careerLevel).toBe('junior')
+
+      advanceCareerLevel()
+      expect(gameStore.state.careerLevel).toBe('mid-level')
+
+      advanceCareerLevel()
+      expect(gameStore.state.careerLevel).toBe('senior')
+    })
+
+    it('is a no-op once already at the top level', () => {
+      advanceCareerLevel()
+      advanceCareerLevel()
+      advanceCareerLevel()
+      advanceCareerLevel()
+
+      expect(gameStore.state.careerLevel).toBe('senior')
     })
   })
 })

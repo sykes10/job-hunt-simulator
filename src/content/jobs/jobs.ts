@@ -7,6 +7,7 @@ export const jobs: Job[] = jobSchema.array().parse([
     companyName: 'Initech',
     description:
       "Entry-level role pulling reports out of Initech's order database. You'll write SELECTs against a handful of tables to answer questions from the sales team.",
+    assignmentId: 'assign-1',
   },
   {
     id: 'job-umbrella-data-associate',

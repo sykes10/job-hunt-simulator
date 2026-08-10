@@ -4,12 +4,14 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { documentationPages } from '@/content/documentation/pages'
 import { jobs } from '@/content/jobs/jobs'
 import { gameStore, resetGameStore } from '@/game/stores/game.store'
+import { desktopStore, resetDesktopStore } from '@/shell/stores/desktop.store'
 import InternetApp from './InternetApp'
 import { internetStore, resetInternetStore } from './internet.store'
 
 describe('InternetApp', () => {
   beforeEach(() => {
     resetGameStore()
+    resetDesktopStore()
     resetInternetStore()
   })
 
@@ -60,6 +62,25 @@ describe('InternetApp', () => {
       screen.queryByRole('button', { name: 'Apply' }),
     ).not.toBeInTheDocument()
     expect(screen.getAllByText('Applied').length).toBeGreaterThan(0)
+  })
+
+  it('clicking Apply on a job with an assignment sends a confirmation email and desktop notification', async () => {
+    const user = userEvent.setup()
+    const job = jobs.find((candidate) => candidate.assignmentId !== undefined)
+    if (!job) throw new Error('expected a job with an assignmentId')
+    render(<InternetApp />)
+
+    await user.click(
+      screen.getByRole('button', { name: new RegExp(job.title) }),
+    )
+    await user.click(screen.getByRole('button', { name: 'Apply' }))
+
+    expect(gameStore.state.emails).toHaveLength(1)
+    expect(gameStore.state.emails[0]?.action).toEqual({
+      label: 'Open assignment',
+      destination: { appId: 'sql-editor', assignmentId: job.assignmentId },
+    })
+    expect(desktopStore.state.notifications).toHaveLength(1)
   })
 
   it('renders no Apply action for a job already applied to', async () => {

@@ -2,11 +2,13 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { assignments } from '@/content/assignments/assignments'
+import { dispatchGameEvent } from '@/game/events/game-event-coordinator'
 import {
   gameStore,
   resetGameStore,
   setActiveAssignment,
 } from '@/game/stores/game.store'
+import { desktopStore, resetDesktopStore } from '@/shell/stores/desktop.store'
 import type { QueryResult, SqlEngine } from '@/sql/engine/sql-engine'
 import SqlEditorApp from './SqlEditorApp'
 import {
@@ -62,6 +64,7 @@ function setExecuteImpl(impl: (query: string) => Promise<QueryResult>): void {
 describe('SqlEditorApp', () => {
   beforeEach(() => {
     resetGameStore()
+    resetDesktopStore()
     resetSqlEditorStore()
     vi.mocked(fakeEngine.execute).mockClear()
     vi.mocked(fakeEngine.loadChallenge).mockClear()
@@ -137,6 +140,36 @@ describe('SqlEditorApp', () => {
       await screen.findByText('Correct! Assignment complete.'),
     ).toBeInTheDocument()
     expect(gameStore.state.completedAssignmentIds).toContain('assign-1')
+  })
+
+  it('submitting a correct query for an assignment mapped to a job advances the application, career level, and sends an outcome email', async () => {
+    const user = userEvent.setup()
+    dispatchGameEvent({
+      type: 'job-applied',
+      jobId: 'job-initech-junior-analyst',
+    })
+    setActiveAssignment('assign-1')
+    const matchingResult: QueryResult = {
+      columns: [{ name: 'customer_name', type: 'VARCHAR' }],
+      rows: [['Acme Corp']],
+      executionTimeMs: 0,
+    }
+    setExecuteResult(matchingResult)
+    render(<SqlEditorApp />)
+    await screen.findByRole('heading', { name: assign1.title })
+
+    await user.click(screen.getByRole('button', { name: 'Submit' }))
+    await screen.findByText('Correct! Assignment complete.')
+
+    expect(gameStore.state.applications).toEqual([
+      expect.objectContaining({
+        jobId: 'job-initech-junior-analyst',
+        status: 'offer',
+      }),
+    ])
+    expect(gameStore.state.careerLevel).toBe('junior')
+    expect(gameStore.state.emails).toHaveLength(2)
+    expect(desktopStore.state.notifications).toHaveLength(2)
   })
 
   it('submitting an incorrect query does not complete the assignment', async () => {

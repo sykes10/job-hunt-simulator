@@ -5,6 +5,7 @@ export const jobSchema = z.object({
   title: z.string(),
   companyName: z.string(),
   description: z.string(),
+  assignmentId: z.string().optional(),
 })
 
 export type Job = z.infer<typeof jobSchema>

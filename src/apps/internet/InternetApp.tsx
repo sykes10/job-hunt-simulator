@@ -3,7 +3,8 @@ import { documentationPages } from '@/content/documentation/pages'
 import { jobs } from '@/content/jobs/jobs'
 import type { DocumentationPage } from '@/content/schemas/documentation-page.schema'
 import type { Job } from '@/content/schemas/job.schema'
-import { gameStore, submitApplication } from '@/game/stores/game.store'
+import { dispatchGameEvent } from '@/game/events/game-event-coordinator'
+import { gameStore } from '@/game/stores/game.store'
 import { Button } from '@/shared/components/Button'
 import { internetStore, selectResource, setActiveView } from './internet.store'
 import type { InternetView } from './internet.types'
@@ -166,7 +167,7 @@ function JobDetail({ job, isApplied }: JobDetailProps) {
           variant="accent"
           size="sm"
           onClick={() =>
-            submitApplication({ jobId: job.id, companyName: job.companyName })
+            dispatchGameEvent({ type: 'job-applied', jobId: job.id })
           }
         >
           Apply
