@@ -6,7 +6,7 @@ import { ApplicationFrame } from './ApplicationFrame'
 
 function ApplicationLoadingState() {
   return (
-    <p role="status" className="p-4 text-sm text-slate-400">
+    <p role="status" className="p-4 text-sm text-ink-muted">
       Loading…
     </p>
   )

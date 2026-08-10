@@ -68,7 +68,7 @@ export default function SqlEditorApp() {
   if (!activeAssignmentId || !challenge) {
     return (
       <div className="flex h-full items-center justify-center p-4">
-        <p className="text-sm text-slate-400">No assignment selected.</p>
+        <p className="text-sm text-ink-muted">No assignment selected.</p>
       </div>
     )
   }
@@ -118,33 +118,43 @@ export default function SqlEditorApp() {
   }
 
   return (
-    <div className="grid h-full grid-cols-[16rem_1fr] gap-4 p-4">
-      <div className="flex flex-col gap-4 overflow-y-auto">
+    <div className="grid h-full grid-cols-[16rem_1fr] gap-5 p-5">
+      <div className="flex flex-col gap-5 overflow-y-auto">
         <InstructionsPanel challenge={challenge} />
         <SchemaBrowser schemaSql={challenge.database.schemaSql} />
       </div>
       <div className="flex min-h-0 flex-col gap-3">
-        <div className="h-56 shrink-0 overflow-hidden rounded border border-slate-700">
+        <div className="h-56 shrink-0 overflow-hidden rounded-lg border border-border-soft">
           <QueryEditor value={draftSql} onChange={setDraftSql} />
         </div>
         <div className="flex gap-2">
-          <Button size="sm" onClick={handleRun} disabled={isBusy || !engine}>
+          <Button
+            variant="muted"
+            size="sm"
+            onClick={handleRun}
+            disabled={isBusy || !engine}
+          >
             Run
           </Button>
           <Button
-            variant="accent"
+            variant="sql"
             size="sm"
             onClick={handleSubmit}
             disabled={isBusy || !engine}
           >
             Submit
           </Button>
-          <Button size="sm" onClick={handleReset} disabled={isBusy || !engine}>
+          <Button
+            variant="muted"
+            size="sm"
+            onClick={handleReset}
+            disabled={isBusy || !engine}
+          >
             Reset
           </Button>
         </div>
         <SubmissionFeedback feedback={submissionFeedback} />
-        <div className="min-h-0 flex-1 overflow-auto">
+        <div className="min-h-0 flex-1 overflow-auto rounded-lg border border-border-soft bg-surface-raised p-1">
           <ResultTable result={queryResult} error={queryError} />
         </div>
       </div>

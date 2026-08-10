@@ -17,7 +17,7 @@ export default function ProfileApp() {
       <div
         role="tablist"
         aria-label="Profile"
-        className="flex gap-1 border-b border-slate-700 p-2"
+        className="flex gap-1 border-b border-border-soft px-3 pt-3 pb-2.5"
       >
         <SectionButton
           label="Overview"
@@ -38,7 +38,7 @@ export default function ProfileApp() {
           onSelect={setActiveSection}
         />
       </div>
-      <div className="flex-1 overflow-auto p-4">
+      <div className="flex-1 overflow-auto p-5">
         {activeSection === 'overview' ? (
           <OverviewSection />
         ) : activeSection === 'cv' ? (
@@ -64,14 +64,17 @@ function SectionButton({
   activeSection,
   onSelect,
 }: SectionButtonProps) {
+  const isActive = activeSection === section
   return (
     <button
       type="button"
       role="tab"
-      aria-selected={activeSection === section}
+      aria-selected={isActive}
       onClick={() => onSelect(section)}
-      className={`rounded px-3 py-1 text-sm hover:bg-white/10 ${
-        activeSection === section ? 'bg-white/10 font-semibold' : ''
+      className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${
+        isActive
+          ? 'bg-profile/15 text-profile'
+          : 'text-ink-muted hover:bg-white/5 hover:text-ink'
       }`}
     >
       {label}
@@ -91,34 +94,38 @@ function OverviewSection() {
   )
 
   return (
-    <div className="flex flex-col gap-3">
-      <div>
-        <span className="text-xs text-slate-400">Career level</span>
-        <p
+    <div className="flex flex-col gap-5">
+      <div className="flex items-center gap-3">
+        <span
           data-testid="profile-career-level"
-          className="text-base font-semibold capitalize"
+          className="rounded-full border border-profile/30 bg-profile/15 px-3 py-1 font-mono text-xs font-semibold tracking-wide text-profile uppercase"
         >
           {careerLevel}
-        </p>
+        </span>
+        <span className="text-xs text-ink-faint">Career level</span>
       </div>
-      <div className="flex gap-6">
-        <div>
-          <span className="text-xs text-slate-400">Assignments completed</span>
-          <p
+      <div className="flex gap-3">
+        <div className="flex-1 rounded-lg border border-border-soft bg-surface-raised px-4 py-3.5">
+          <div className="text-[10.5px] tracking-wide text-ink-faint uppercase">
+            Assignments completed
+          </div>
+          <div
             data-testid="profile-completed-count"
-            className="text-base font-semibold"
+            className="font-mono text-2xl font-semibold"
           >
             {completedCount}
-          </p>
+          </div>
         </div>
-        <div>
-          <span className="text-xs text-slate-400">Applications submitted</span>
-          <p
+        <div className="flex-1 rounded-lg border border-border-soft bg-surface-raised px-4 py-3.5">
+          <div className="text-[10.5px] tracking-wide text-ink-faint uppercase">
+            Applications submitted
+          </div>
+          <div
             data-testid="profile-application-count"
-            className="text-base font-semibold"
+            className="font-mono text-2xl font-semibold"
           >
             {applicationCount}
-          </p>
+          </div>
         </div>
       </div>
     </div>
@@ -138,7 +145,7 @@ function CvSection() {
 
   if (completedTitles.length === 0 && applications.length === 0) {
     return (
-      <p className="text-sm text-slate-400">
+      <p className="text-sm text-ink-muted">
         No work history yet. Apply to a job and complete an assignment to build
         your CV.
       </p>
@@ -146,22 +153,25 @@ function CvSection() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <div>
-        <h2 className="text-sm font-semibold text-slate-300">
+        <h2 className="mb-2 text-[10.5px] font-semibold tracking-wide text-ink-faint uppercase">
           Completed assignments
         </h2>
         {completedTitles.length === 0 ? (
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-ink-muted">
             No assignments completed yet.
           </p>
         ) : (
           <ul
             aria-label="Completed assignments"
-            className="mt-1 flex flex-col gap-1"
+            className="flex flex-col gap-1.5"
           >
             {completedTitles.map((assignment) => (
-              <li key={assignment.id} className="text-sm text-slate-200">
+              <li
+                key={assignment.id}
+                className="rounded-lg border border-border-soft bg-surface-raised px-3.5 py-2.5 text-sm"
+              >
                 {assignment.title}
               </li>
             ))}
@@ -169,18 +179,15 @@ function CvSection() {
         )}
       </div>
       <div>
-        <h2 className="text-sm font-semibold text-slate-300">
+        <h2 className="mb-2 text-[10.5px] font-semibold tracking-wide text-ink-faint uppercase">
           Job applications
         </h2>
         {applications.length === 0 ? (
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-ink-muted">
             No applications submitted yet.
           </p>
         ) : (
-          <ul
-            aria-label="Job applications"
-            className="mt-1 flex flex-col gap-1"
-          >
+          <ul aria-label="Job applications" className="flex flex-col gap-1.5">
             {applications.map((application) => (
               <ApplicationListItem
                 key={application.id}
@@ -198,11 +205,20 @@ interface ApplicationListItemProps {
   application: JobApplication
 }
 
+const statusChipClasses: Record<JobApplication['status'], string> = {
+  submitted: 'bg-white/10 text-ink-muted',
+  interview: 'bg-warning/15 text-warning',
+  offer: 'bg-success/15 text-success',
+  rejected: 'bg-danger/15 text-danger',
+}
+
 function ApplicationListItem({ application }: ApplicationListItemProps) {
   return (
-    <li className="flex items-center justify-between text-sm text-slate-200">
+    <li className="flex items-center justify-between rounded-lg border border-border-soft bg-surface-raised px-3.5 py-2.5 text-sm">
       <span>{application.companyName}</span>
-      <span className="text-xs text-slate-400 capitalize">
+      <span
+        className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-wide uppercase ${statusChipClasses[application.status]}`}
+      >
         {application.status}
       </span>
     </li>
@@ -226,7 +242,7 @@ function SkillsSection() {
 
   if (skills.length === 0) {
     return (
-      <p className="text-sm text-slate-400">
+      <p className="text-sm text-ink-muted">
         Complete an assignment to demonstrate skills here.
       </p>
     )
@@ -237,7 +253,7 @@ function SkillsSection() {
       {skills.map((skill) => (
         <li
           key={skill}
-          className="rounded-full bg-white/10 px-3 py-1 text-xs text-slate-200"
+          className="rounded-full border border-profile/30 bg-profile/15 px-3 py-1 font-mono text-xs font-medium text-profile"
         >
           {skill}
         </li>

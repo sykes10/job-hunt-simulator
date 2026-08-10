@@ -6,7 +6,7 @@ import { NotificationCentre } from './NotificationCentre'
 
 export function DesktopSurface() {
   return (
-    <main className="relative h-dvh w-full overflow-hidden text-slate-100">
+    <main className="relative h-dvh w-full overflow-hidden font-sans text-ink">
       <DesktopBackground />
       <DesktopIcons />
       <ApplicationHost />

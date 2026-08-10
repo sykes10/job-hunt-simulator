@@ -1,1 +1,62 @@
 @import "tailwindcss";
+
+@import "@fontsource/manrope/400.css";
+@import "@fontsource/manrope/500.css";
+@import "@fontsource/manrope/600.css";
+@import "@fontsource/manrope/700.css";
+@import "@fontsource/manrope/800.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+@import "@fontsource/jetbrains-mono/600.css";
+
+@theme {
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-mono:
+    "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --color-ground: #100e1a;
+  --color-ground-glow-1: #1c3b3a;
+  --color-ground-glow-2: #2a1a3d;
+  --color-surface: #1b1929;
+  --color-surface-raised: #242038;
+  --color-surface-sunken: #15131f;
+  --color-border: #34304a;
+  --color-border-soft: #2a2740;
+  --color-ink: #ece9f7;
+  --color-ink-muted: #9691ad;
+  --color-ink-faint: #6b6884;
+
+  --color-internet: #2dd4c9;
+  --color-email: #ef7a52;
+  --color-profile: #b285ec;
+  --color-sql: #5b8def;
+
+  --color-success: #34d399;
+  --color-warning: #f5b83c;
+  --color-danger: #f5556b;
+}
+
+body {
+  font-family: var(--font-sans);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate(12px, -6px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+}
+
+.animate-toast-in {
+  animation: toast-in 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-toast-in {
+    animation: none;
+  }
+}

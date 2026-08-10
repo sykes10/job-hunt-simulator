@@ -26,7 +26,7 @@ export default function InternetApp() {
       <div
         role="tablist"
         aria-label="Internet"
-        className="flex gap-1 border-b border-slate-700 p-2"
+        className="flex gap-1 border-b border-border-soft px-3 pt-3 pb-2.5"
       >
         <TabButton
           label="Job Search"
@@ -60,14 +60,17 @@ interface TabButtonProps {
 }
 
 function TabButton({ label, view, activeView, onSelect }: TabButtonProps) {
+  const isActive = activeView === view
   return (
     <button
       type="button"
       role="tab"
-      aria-selected={activeView === view}
+      aria-selected={isActive}
       onClick={() => onSelect(view)}
-      className={`rounded px-3 py-1 text-sm hover:bg-white/10 ${
-        activeView === view ? 'bg-white/10 font-semibold' : ''
+      className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${
+        isActive
+          ? 'bg-internet/15 text-internet'
+          : 'text-ink-muted hover:bg-white/5 hover:text-ink'
       }`}
     >
       {label}
@@ -85,8 +88,8 @@ function JobSearchTab({ selectedResourceId }: JobSearchTabProps) {
 
   return (
     <>
-      <div className="w-64 shrink-0 overflow-auto border-r border-slate-700 p-2">
-        <ul aria-label="Job listings" className="flex flex-col gap-1">
+      <div className="w-64 shrink-0 overflow-y-auto border-r border-border-soft p-3">
+        <ul aria-label="Job listings" className="flex flex-col gap-1.5">
           {jobs.map((job) => (
             <JobListItem
               key={job.id}
@@ -100,7 +103,7 @@ function JobSearchTab({ selectedResourceId }: JobSearchTabProps) {
           ))}
         </ul>
       </div>
-      <div className="flex-1 overflow-auto p-4">
+      <div className="flex-1 overflow-y-auto p-5">
         {selectedJob ? (
           <JobDetail
             job={selectedJob}
@@ -133,14 +136,18 @@ function JobListItem({
         type="button"
         aria-current={isSelected}
         onClick={onSelect}
-        className={`flex w-full flex-col items-start gap-0.5 rounded-md p-2 text-left hover:bg-white/10 ${
-          isSelected ? 'bg-white/10' : ''
+        className={`flex w-full flex-col items-start gap-0.5 rounded-lg p-2.5 text-left ${
+          isSelected ? 'bg-surface-raised' : 'hover:bg-white/5'
         }`}
       >
         <span className="text-sm font-semibold">{job.title}</span>
-        <span className="text-xs text-slate-400">{job.companyName}</span>
+        <span className="font-mono text-[10.5px] text-ink-faint">
+          {job.companyName}
+        </span>
         {isApplied ? (
-          <span className="text-xs text-sky-400">Applied</span>
+          <span className="mt-0.5 font-mono text-[10px] font-semibold tracking-wide text-internet uppercase">
+            Applied
+          </span>
         ) : null}
       </button>
     </li>
@@ -154,17 +161,23 @@ interface JobDetailProps {
 
 function JobDetail({ job, isApplied }: JobDetailProps) {
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex max-w-xl flex-col gap-4">
       <div>
         <h2 className="text-base font-semibold">{job.title}</h2>
-        <p className="text-xs text-slate-400">{job.companyName}</p>
+        <p className="mt-1 font-mono text-xs text-ink-faint">
+          {job.companyName}
+        </p>
       </div>
-      <p className="text-sm text-slate-200">{job.description}</p>
+      <p className="text-sm leading-relaxed text-ink-muted">
+        {job.description}
+      </p>
       {isApplied ? (
-        <p className="text-sm text-sky-400">Applied</p>
+        <span className="w-fit rounded-full border border-internet/30 bg-internet/15 px-3 py-1 font-mono text-xs font-semibold tracking-wide text-internet uppercase">
+          Applied
+        </span>
       ) : (
         <Button
-          variant="accent"
+          variant="internet"
           size="sm"
           onClick={() =>
             dispatchGameEvent({ type: 'job-applied', jobId: job.id })
@@ -187,8 +200,8 @@ function DocumentationTab({ selectedResourceId }: DocumentationTabProps) {
 
   return (
     <>
-      <div className="w-64 shrink-0 overflow-auto border-r border-slate-700 p-2">
-        <ul aria-label="Documentation pages" className="flex flex-col gap-1">
+      <div className="w-64 shrink-0 overflow-y-auto border-r border-border-soft p-3">
+        <ul aria-label="Documentation pages" className="flex flex-col gap-1.5">
           {documentationPages.map((page) => (
             <DocPageListItem
               key={page.id}
@@ -199,7 +212,7 @@ function DocumentationTab({ selectedResourceId }: DocumentationTabProps) {
           ))}
         </ul>
       </div>
-      <div className="flex-1 overflow-auto p-4">
+      <div className="flex-1 overflow-y-auto p-5">
         {selectedPage ? <DocPageDetail page={selectedPage} /> : null}
       </div>
     </>
@@ -219,8 +232,8 @@ function DocPageListItem({ page, isSelected, onSelect }: DocPageListItemProps) {
         type="button"
         aria-current={isSelected}
         onClick={onSelect}
-        className={`w-full rounded-md p-2 text-left text-sm hover:bg-white/10 ${
-          isSelected ? 'bg-white/10' : ''
+        className={`w-full rounded-lg p-2.5 text-left text-sm ${
+          isSelected ? 'bg-surface-raised font-semibold' : 'hover:bg-white/5'
         }`}
       >
         {page.title}
@@ -235,9 +248,11 @@ interface DocPageDetailProps {
 
 function DocPageDetail({ page }: DocPageDetailProps) {
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex max-w-2xl flex-col gap-3">
       <h2 className="text-base font-semibold">{page.title}</h2>
-      <p className="text-sm whitespace-pre-wrap text-slate-200">{page.body}</p>
+      <p className="text-sm leading-relaxed whitespace-pre-wrap text-ink-muted">
+        {page.body}
+      </p>
     </div>
   )
 }

@@ -2,15 +2,18 @@ import type { ButtonHTMLAttributes } from 'react'
 import { tv, type VariantProps } from 'tailwind-variants'
 
 const button = tv({
-  base: 'rounded',
+  base: 'rounded-md font-semibold transition-colors',
   variants: {
     variant: {
-      muted: 'bg-slate-700 hover:bg-slate-600',
-      accent: 'bg-sky-700 hover:bg-sky-600',
+      muted: 'bg-white/10 text-ink-muted hover:bg-white/15 hover:text-ink',
+      internet: 'bg-internet text-ground hover:brightness-110',
+      email: 'bg-email text-ground hover:brightness-110',
+      profile: 'bg-profile text-ground hover:brightness-110',
+      sql: 'bg-sql text-ground hover:brightness-110',
     },
     size: {
-      sm: 'px-2 py-1 text-xs',
-      md: 'px-3 py-1 text-sm',
+      sm: 'px-2.5 py-1 text-xs',
+      md: 'px-3.5 py-1.5 text-sm',
     },
   },
   defaultVariants: {

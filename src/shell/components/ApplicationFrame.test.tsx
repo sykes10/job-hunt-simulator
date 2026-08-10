@@ -18,6 +18,7 @@ function makeDefinition(
     id: 'email',
     title: 'Email',
     icon: Mail,
+    accent: 'email',
     component: lazy(async () => ({ default: () => null })),
     canClose: true,
     showOnDesktop: true,
