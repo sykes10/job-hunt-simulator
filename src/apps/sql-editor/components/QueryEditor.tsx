@@ -30,7 +30,11 @@ export function QueryEditor({ value, onChange }: QueryEditorProps) {
       beforeMount={handleBeforeMount}
       value={value}
       onChange={(next) => onChange(next ?? '')}
-      options={{ minimap: { enabled: false }, fontSize: 13 }}
+      options={{
+        minimap: { enabled: false },
+        fontSize: 13,
+        padding: { top: 12 },
+      }}
     />
   )
 }
