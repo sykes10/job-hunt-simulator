@@ -7,7 +7,7 @@ import {
   validateSubmission,
 } from './challenge-runner'
 
-const assign1 = assignments[0]
+const assign1 = assignments.find((challenge) => challenge.id === 'assign-1')
 if (!assign1)
   throw new Error('Expected the assignments fixture to include assign-1')
 

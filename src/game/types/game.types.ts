@@ -2,9 +2,11 @@ import type { AppDestination } from '@/game/navigation/app-destination'
 
 export const careerLevels = [
   'unemployed',
+  'intern',
   'junior',
   'mid-level',
   'senior',
+  'staff',
 ] as const
 
 export type CareerLevel = (typeof careerLevels)[number]

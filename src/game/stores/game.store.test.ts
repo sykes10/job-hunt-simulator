@@ -169,6 +169,9 @@ describe('game store', () => {
   describe('advanceCareerLevel', () => {
     it('steps through the career level sequence', () => {
       advanceCareerLevel()
+      expect(gameStore.state.careerLevel).toBe('intern')
+
+      advanceCareerLevel()
       expect(gameStore.state.careerLevel).toBe('junior')
 
       advanceCareerLevel()
@@ -176,6 +179,9 @@ describe('game store', () => {
 
       advanceCareerLevel()
       expect(gameStore.state.careerLevel).toBe('senior')
+
+      advanceCareerLevel()
+      expect(gameStore.state.careerLevel).toBe('staff')
     })
 
     it('is a no-op once already at the top level', () => {
@@ -183,8 +189,10 @@ describe('game store', () => {
       advanceCareerLevel()
       advanceCareerLevel()
       advanceCareerLevel()
+      advanceCareerLevel()
+      advanceCareerLevel()
 
-      expect(gameStore.state.careerLevel).toBe('senior')
+      expect(gameStore.state.careerLevel).toBe('staff')
     })
   })
 })

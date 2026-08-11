@@ -203,7 +203,7 @@ describe('SqlEditorApp', () => {
         status: 'offer',
       }),
     ])
-    expect(gameStore.state.careerLevel).toBe('junior')
+    expect(gameStore.state.careerLevel).toBe('intern')
     expect(gameStore.state.emails).toHaveLength(2)
     expect(desktopStore.state.notifications).toHaveLength(2)
   })
